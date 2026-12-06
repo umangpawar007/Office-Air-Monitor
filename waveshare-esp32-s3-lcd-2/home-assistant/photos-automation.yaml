@@ -1,0 +1,34 @@
+# Office Air Monitor - photos (HA automation id: oam_office_photos). Created 2026-10-19 via the HA config API.
+# The device sends each photo (retained, base64) to oam/office/photo -> camera.oam_office_photo, then the details to
+# oam/office/photo_meta {why,date,file,time,utc,bytes,sd}. This copies the picture into the HA media folder and pushes
+# after-hours photos to the phone. Old/retained messages (e.g. after an HA restart) are ignored (10-min window).
+alias: Office Air Monitor – photos
+mode: queued
+max: 10
+triggers:
+  - trigger: mqtt
+    topic: oam/office/photo_meta
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.payload_json is defined and trigger.payload_json.file is defined and trigger.payload_json.time != '' and
+      ((as_timestamp(now()) - as_timestamp(as_local(as_datetime(trigger.payload_json.date ~ ' ' ~ trigger.payload_json.time)))) | abs) < 600 }}
+actions:
+  - delay: {seconds: 2}
+  - variables:
+      rel: "office_air_monitor/{{ trigger.payload_json.date }}/{{ trigger.payload_json.file }}"
+  - action: camera.snapshot
+    target: {entity_id: camera.oam_office_photo}
+    data: {filename: "/media/{{ rel }}"}
+  - if:
+      - condition: template
+        value_template: "{{ trigger.payload_json.why == 'afterhours' }}"
+    then:
+      - action: notify.mobile_app_sm_s908u1
+        data:
+          title: Office desk – after hours
+          message: "Someone is at the office desk ({{ trigger.payload_json.time[:5] }})."
+          data:
+            image: "/media/local/{{ rel }}"
+            clickAction: /office-air-monitor/office
+            group: office-air-monitor

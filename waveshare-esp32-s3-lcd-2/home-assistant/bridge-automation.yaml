@@ -1,0 +1,45 @@
+# Office Air Monitor - bridge (HA automation id: oam_office_bridge). Created 2026-10-19 via the HA config API.
+# The device's HA user is non-admin, and mqtt.publish is admin-only, so the device posts to this webhook instead.
+# The real webhook id is a secret: config/secrets.local.json -> ha.webhook_id (also in the device NVS).
+alias: Office Air Monitor – bridge
+description: >-
+  Project 27. Device (non-admin HA user, via Nabu Casa) posts {m:[{t,p,r}]} to this webhook -> local MQTT
+  (only oam/office/* and homeassistant/*/oam_office* topics). HA controls publish oam/office/cmd/<key> ->
+  retained command bus oam/office/cmdbus that the device watches.
+mode: queued
+max: 100
+triggers:
+  - trigger: webhook
+    webhook_id: "<WEBHOOK_ID>"
+    allowed_methods: [POST]
+    local_only: false
+    id: ingest
+  - trigger: mqtt
+    topic: oam/office/cmd/+
+    id: cmd
+conditions: []
+actions:
+  - choose:
+      - conditions: [{condition: trigger, id: ingest}]
+        sequence:
+          - repeat:
+              for_each: "{{ trigger.json.m | default([]) }}"
+              sequence:
+                - if:
+                    - condition: template
+                      value_template: >-
+                        {{ repeat.item.t is string and (repeat.item.t.startswith('oam/office/') or
+                        (repeat.item.t.startswith('homeassistant/') and '/oam_office' in repeat.item.t)) }}
+                  then:
+                    - action: mqtt.publish
+                      data:
+                        topic: "{{ repeat.item.t }}"
+                        payload: "{{ repeat.item.p if repeat.item.p is string else (repeat.item.p | to_json) }}"
+                        retain: "{{ repeat.item.r | default(false) }}"
+      - conditions: [{condition: trigger, id: cmd}]
+        sequence:
+          - action: mqtt.publish
+            data:
+              topic: oam/office/cmdbus
+              payload: "{{ {'k': trigger.topic.split('/')[-1], 'v': trigger.payload, 'id': (now().timestamp() * 1000) | int} | to_json }}"
+              retain: true

@@ -1,0 +1,328 @@
+{
+ "title": "Office Air Monitor",
+ "views": [
+  {
+   "title": "Office",
+   "path": "office",
+   "type": "sections",
+   "max_columns": 3,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Air",
+       "icon": "mdi:air-filter"
+      },
+      {
+       "type": "glance",
+       "show_icon": false,
+       "show_name": true,
+       "show_state": true,
+       "state_color": true,
+       "columns": 3,
+       "grid_options": {
+        "columns": 12
+       },
+       "entities": [
+        {
+         "entity": "sensor.oam_office_co2",
+         "name": "CO₂"
+        },
+        {
+         "entity": "sensor.oam_office_pm25",
+         "name": "PM2.5"
+        },
+        {
+         "entity": "sensor.oam_office_pm10",
+         "name": "PM10"
+        },
+        {
+         "entity": "sensor.oam_office_voc",
+         "name": "VOC"
+        },
+        {
+         "entity": "sensor.oam_office_nox",
+         "name": "NOx"
+        },
+        {
+         "entity": "sensor.oam_office_hcho",
+         "name": "HCHO"
+        },
+        {
+         "entity": "sensor.oam_office_co",
+         "name": "CO"
+        },
+        {
+         "entity": "sensor.oam_office_temperature",
+         "name": "Temp"
+        },
+        {
+         "entity": "sensor.oam_office_humidity",
+         "name": "Humidity"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Attendance",
+       "icon": "mdi:briefcase-clock"
+      },
+      {
+       "type": "glance",
+       "show_icon": false,
+       "show_name": true,
+       "show_state": true,
+       "state_color": true,
+       "columns": 4,
+       "grid_options": {
+        "columns": 12
+       },
+       "entities": [
+        {
+         "entity": "sensor.oam_office_clock_in",
+         "name": "Clock in"
+        },
+        {
+         "entity": "sensor.oam_office_clock_out",
+         "name": "Clock out"
+        },
+        {
+         "entity": "sensor.oam_office_breaks_hm",
+         "name": "Breaks"
+        },
+        {
+         "entity": "sensor.oam_office_left_hm",
+         "name": "Left (week)"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.oam_office_present",
+       "name": "At desk",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "heading",
+       "heading": "AI usage",
+       "icon": "mdi:robot-outline",
+       "heading_style": "title"
+      },
+      {
+       "type": "glance",
+       "show_icon": false,
+       "show_name": true,
+       "show_state": true,
+       "state_color": true,
+       "columns": 4,
+       "grid_options": {
+        "columns": 12
+       },
+       "entities": [
+        {
+         "entity": "sensor.ai_claude_5h",
+         "name": "Claude 5 h"
+        },
+        {
+         "entity": "sensor.ai_claude_week",
+         "name": "Claude week"
+        },
+        {
+         "entity": "sensor.ai_codex_5h",
+         "name": "Codex 5 h"
+        },
+        {
+         "entity": "sensor.ai_codex_week",
+         "name": "Codex week"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Camera",
+       "icon": "mdi:camera"
+      },
+      {
+       "type": "picture-entity",
+       "entity": "camera.oam_office_photo",
+       "name": "Last photo",
+       "camera_view": "auto",
+       "show_state": false,
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "button.oam_office_snapshot",
+       "name": "Snapshot",
+       "grid_options": {
+        "columns": 6
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "button.press",
+        "target": {
+         "entity_id": "button.oam_office_snapshot"
+        }
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.oam_office_last_photo",
+       "name": "Taken",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "button",
+       "name": "All photos (HA media)",
+       "icon": "mdi:folder-image",
+       "show_state": false,
+       "grid_options": {
+        "columns": 12,
+        "rows": 1
+       },
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/media-browser/browser/app%2Cmedia-source%3A%2F%2Fmedia_source/directory%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Foffice_air_monitor"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Settings",
+       "icon": "mdi:cog"
+      },
+      {
+       "type": "entities",
+       "state_color": true,
+       "grid_options": {
+        "columns": 12
+       },
+       "entities": [
+        {
+         "entity": "number.oam_office_brightness",
+         "name": "Screen brightness"
+        },
+        {
+         "entity": "switch.oam_office_auto_brightness",
+         "name": "Auto-brightness"
+        },
+        {
+         "entity": "switch.oam_office_dim_away",
+         "name": "Dim when away"
+        },
+        {
+         "entity": "select.oam_office_temp_unit",
+         "name": "Temperature unit"
+        },
+        {
+         "entity": "switch.oam_office_swap_keys",
+         "name": "Swap keys (CLOCK / SELECT)"
+        },
+        {
+         "type": "section",
+         "label": "Office hours & desk"
+        },
+        {
+         "entity": "number.oam_office_office_start",
+         "name": "Office hours start"
+        },
+        {
+         "entity": "number.oam_office_office_end",
+         "name": "Office hours end"
+        },
+        {
+         "entity": "number.oam_office_weekly_target",
+         "name": "Weekly target"
+        },
+        {
+         "entity": "number.oam_office_presence_cm",
+         "name": "Presence distance"
+        },
+        {
+         "entity": "switch.oam_office_camera_auto",
+         "name": "After-hours photos"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Device",
+       "icon": "mdi:chip"
+      },
+      {
+       "type": "tile",
+       "entity": "update.oam_office_firmware_update",
+       "name": "Firmware",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.oam_office_rssi",
+       "name": "Wi-Fi"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.oam_office_uptime",
+       "name": "Uptime"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.oam_office_sd_ok",
+       "name": "SD card"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.oam_office_camera_ok",
+       "name": "Camera"
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.oam_office_on_battery",
+       "name": "On battery",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.oam_office_log",
+       "name": "Device log",
+       "grid_options": {
+        "columns": 12
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
