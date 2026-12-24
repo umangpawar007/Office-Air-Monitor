@@ -1,5 +1,7 @@
 # Download-and-review checklist (Phase 0 gate)
 
+> History from 2026-10-16. The XIAO, VL53L0X, 1.54" display, PEC11R and MAX17048 rows describe parts that are no longer used.
+
 Legend: ✅ saved and reviewed · ❌ does not exist / not obtainable (substitute noted) · ⏳ later phase.
 Sources and versions: [`../hardware/source-index.md`](../hardware/source-index.md).
 

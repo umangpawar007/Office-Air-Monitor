@@ -9,15 +9,14 @@ built_on: umang-ai
 data_on: home-assistant; device SD card
 hardware: Waveshare ESP32-S3-LCD-2, Sensirion SEN69C, DFRobot SEN0466 CO, VEML7700, HLK-LD2410C, OV5640, KY-040 + 2 MX keys
 created: 2026-12-06
-last_worked: 2026-12-06
+last_worked: 2026-12-24
 ---
 
 # iot-office-air-monitor
 
 Project header for the umang-ai folder system (local folder `10-projects\iot-office-air-monitor`; GitHub repo `Office-Air-Monitor`).
-Filled in from the README during the umang-ai bootstrap on 2026-12-18; correct anything that's wrong.
-See README for build, flash and run steps.
+See README.md for build, flash and run steps.
 
 ## Next action
 
--
+Nothing pending. Open items are in docs/STATUS.md.
