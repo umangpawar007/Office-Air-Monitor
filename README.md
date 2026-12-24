@@ -4,7 +4,17 @@ A desk device for an office. It shows air quality, keeps a simple timesheet, sho
 
 **Status:** in use with firmware 0.6.1-ws. Details and open items are in [docs/STATUS.md](docs/STATUS.md).
 
-![The six screen pages](docs/screens-0.6.0.png)
+<p align="center">
+  <img src="hardware/enclosure/renders/01_front_3-4.png" alt="Front of the case" width="32%">
+  <img src="hardware/enclosure/renders/02_rear_3-4.png" alt="Back of the case" width="32%">
+  <img src="hardware/enclosure/renders/03_xray_front_3-4.png" alt="See-through view of the case" width="32%">
+  <br><sub>3D model of the case: front, back and see-through</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screens-0.6.0.png" alt="The six screen pages" width="95%">
+  <br><sub>The screen pages: preview from firmware 0.6.0, with example values</sub>
+</p>
 
 ## Hardware
 
