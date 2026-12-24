@@ -2,6 +2,12 @@
 
 > **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/homeassistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
 
+## 2026-12-24 — setup fixes after an outside review
+- `config/secrets.example.json` was missing `ha.webhook_id`. A new device set up from it would never have appeared in Home Assistant.
+- `tools/make_config.py` now stops with an error when that ID is missing, instead of writing an incomplete file.
+- README: explained the after-hours camera and how to turn it off.
+- No firmware, device or Home Assistant change.
+
 ## 2026-12-24 — repository cleanup
 - Removed the unused XIAO ESP32S3 Sense build and the rest of `archive/` (84 files). Everything is still in Git under the tag `pre-cleanup-2026-12-24`.
 - Moved the project into the standard folders `src/`, `hardware/`, `docs/`, `output/`; renamed the tracking files; added `docs/DECISIONS.md` and `AGENTS.md`.

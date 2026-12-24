@@ -48,6 +48,16 @@ First USB upload, secrets, health checks and updates over the air: [docs/sop.md]
 - **Photos:** full size on the SD card; Home Assistant gets the best copy under about 190 KB.
 - **Updates:** installed from Home Assistant, with automatic rollback if the new firmware can't reach it.
 
+## After-hours camera: on by default
+
+If a camera is fitted, the device takes a photo when someone is at the desk for 5 seconds outside office hours. By default that means before 08:00, after 19:00 and at weekends, with at least 10 minutes between photos.
+
+- **Where photos go:** the SD card. With the photo automation installed, Home Assistant also saves a copy and sends it to a phone.
+- **Turn it off:** switch off **After-hours camera** (`switch.oam_office_camera_auto`) in Home Assistant.
+- **Off from the first start:** set `afterHoursCam = false` in `src/firmware/src/app/app.h` before building, or leave the camera out.
+
+Tell the people who share the room before you use it.
+
 ## Secrets
 
 Wi-Fi details, the Home Assistant token and the webhook id live only in `config/secrets.local.json` (Git-ignored) and on the device. Never copy them into tracked files.

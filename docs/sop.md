@@ -12,8 +12,9 @@
 3. If the board stays in download mode afterwards, press **RESET** once.
 
 ## 3. Secrets (once per board, or after changing Wi-Fi or the token)
-1. On the PC, put the real values in `config/secrets.local.json`. This file is Git-ignored.
-2. Run `python tools/make_config.py`. It writes `src/firmware/data/oam_config.json`, which is also Git-ignored.
+1. On the PC, copy `config/secrets.example.json` to `config/secrets.local.json` and put in the real values. This file is Git-ignored.
+   - `webhook_id` must be the same as in the Home Assistant bridge automation (`src/homeassistant/bridge-automation.yaml`). For a new installation, make up a long random text and use it in both places.
+2. Run `python tools/make_config.py`. It writes `src/firmware/data/oam_config.json`, which is also Git-ignored. If the webhook ID is missing, it stops with an error and writes nothing.
 3. PlatformIO sidebar → `oam_ws` → Platform → **Upload Filesystem Image**.
 4. On the next boot the firmware copies the file into NVS and **deletes it**.
 

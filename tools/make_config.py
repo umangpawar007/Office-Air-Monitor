@@ -18,9 +18,12 @@ out = {
 tok = sec["ha"].get("token", "")
 if tok and "<" not in tok:
     out["ha_token"] = tok
-wh = sec["ha"].get("webhook_id", "")
-if wh:
-    out["ha_webhook"] = wh
+wh = sec["ha"].get("webhook_id", "").strip()
+if not wh or "<" in wh:
+    sys.exit("Nothing written: ha.webhook_id is missing in config/secrets.local.json.\n"
+             "Use the same webhook_id as the Home Assistant bridge automation (see docs/sop.md, section 3).\n"
+             "Without it a new device never appears in Home Assistant.")
+out["ha_webhook"] = wh
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "src" / "firmware" / "data" / "oam_config.json"
 dest.parent.mkdir(parents=True, exist_ok=True)
 dest.write_text(json.dumps(out))
