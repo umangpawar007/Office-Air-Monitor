@@ -11,7 +11,7 @@ This is the same device as the XIAO ESP32S3 Sense build (now only in Git, tag `p
 | `../../docs/pinout.md` | Board pin map, header pins, **external wiring**, battery warning |
 | `../../docs/sop.md` | Standard procedure: open, flash, secrets, upload/monitor, checks, don'ts |
 | `../../docs/presence-sensor.md` | Why the LD2410C radar replaces the VL53L0X |
-| `../home-assistant/` | HA bridge automation (sanitised), entity list, dashboard notes |
+| `../homeassistant/` | HA bridge automation (sanitised), entity list, dashboard notes |
 | `../../hardware/vendor/waveshare-lcd-2/` | Waveshare schematic (the demo zip is kept locally and is Git-ignored because of its size) |
 
 ## Status
@@ -40,7 +40,7 @@ Known hardware notes:
 ### v0.3.0-ws (2026-10-19): Phase 3 start
 - The device publishes to HA through the webhook bridge: 42 MQTT-discovery entities under the device "Office Air Monitor".
 - Settings sync both ways through the command bus, about 1 s round trip, verified.
-- Dashboard "Office Air Monitor" created. See `home-assistant/README.md`.
+- Dashboard "Office Air Monitor" created. See `../homeassistant/README.md`.
 
 ### v0.4.0-ws / v0.4.1-ws (2026-10-19): photos, live view, OTA, simpler dashboard
 - **One TLS session:** data now goes to HA over the WebSocket (`webhook/handle`) instead of a second HTTPS session.

@@ -14,5 +14,5 @@ Before work: `git pull`. Read `PROJECT.md`, `docs/STATUS.md` and `docs/DECISIONS
 - **Board:** Waveshare ESP32-S3-LCD-2. Pins and wiring: `docs/pinout.md`.
 - **Build:** `pio run -d src/firmware` (env `oam_ws`, versions pinned in `platformio.ini`).
 - **Release:** `python tools/ota_release.py <firmware.bin> <version>`, then follow `docs/sop.md` section 7. Move old `.bin` files out of Home Assistant's `www/oam/`.
-- **Home Assistant:** back up before changing anything. The saved copies are in `src/home-assistant/`.
+- **Home Assistant:** back up before changing anything. The saved copies are in `src/homeassistant/`.
 - **Screen preview without hardware:** `src/firmware/tools/ui_sim` (Linux).

@@ -25,7 +25,7 @@ Wiring: [docs/pinout.md](docs/pinout.md). Case and assembly: [hardware/enclosure
 | Path | Contents |
 |---|---|
 | `src/firmware/` | PlatformIO project, screen preview and font tools |
-| `src/home-assistant/` | automations, dashboard and entity list |
+| `src/homeassistant/` | automations, dashboard and entity list |
 | `hardware/enclosure/` | FreeCAD case, STEP files, renders |
 | `hardware/vendor/` | datasheets, examples and CAD for the parts in use ([sources](hardware/source-index.md)) |
 | `output/print/` | STL files ready to print |
@@ -44,7 +44,7 @@ First USB upload, secrets, health checks and updates over the air: [docs/sop.md]
 ## How it works
 
 - **Screen:** six pages turned with the knob: Air, Timesheet, AI usage, Presence, Settings, Device. See [docs/screen.md](docs/screen.md).
-- **Home Assistant:** one encrypted connection through Nabu Casa as a non-admin user. An automation republishes the data to local MQTT, and settings sync both ways. See [src/home-assistant/README.md](src/home-assistant/README.md).
+- **Home Assistant:** one encrypted connection through Nabu Casa as a non-admin user. An automation republishes the data to local MQTT, and settings sync both ways. See [src/homeassistant/README.md](src/homeassistant/README.md).
 - **Photos:** full size on the SD card; Home Assistant gets the best copy under about 190 KB.
 - **Updates:** installed from Home Assistant, with automatic rollback if the new firmware can't reach it.
 

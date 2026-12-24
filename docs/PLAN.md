@@ -1,6 +1,6 @@
 # Office Air Monitor — Plan
 
-> **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/home-assistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
+> **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/homeassistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
 
 > **Changes since approval (all agreed with Umang; details in `change.md`):** controller moved from the XIAO ESP32S3 Sense to the Waveshare ESP32-S3-LCD-2 (2026-10-19); VL53L0X ToF replaced by the HLK-LD2410C radar; screen became six knob-turned pages instead of two; two keys = CLOCK (in/out) + SELECT; KY-040 knob; live view dropped (still photos only, 2026-10-29); autofocus not possible on this board; case = FreeCAD "Pebble" v7b with a base-plate tail against tipping.
 
