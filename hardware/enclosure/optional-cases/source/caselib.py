@@ -1,6 +1,6 @@
 """Shared library for the optional Office Air Monitor cases (FreeCAD 26.3 Python).
 
-Everything is in millimetres. The hardware shapes are read from ../../P27_Pebble_Case.FCStd (the
+Everything is in millimetres. The hardware shapes are read from ../../Pebble_Case.FCStd (the
 case in use), so all cases are designed around exactly the same parts.
 
 PANEL FRAME used by every mount and every piece of hardware:
@@ -164,7 +164,7 @@ _HW = {}
 def hardware():
     if _HW:
         return _HW
-    path = os.path.join(ENC, 'P27_Pebble_Case.FCStd')
+    path = os.path.join(ENC, 'Pebble_Case.FCStd')
     was = [d for d in App.listDocuments().values() if d.FileName and os.path.normcase(d.FileName) == os.path.normcase(path)]
     doc = was[0] if was else App.openDocument(path, True)
     pj = json.load(open(os.path.join(ENC, 'step', 'hardware', 'placements.json')))

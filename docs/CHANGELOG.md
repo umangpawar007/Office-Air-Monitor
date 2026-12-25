@@ -2,6 +2,10 @@
 
 > **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/homeassistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
 
+## 2026-12-25 — project number removed
+- Removed the project number from titles, texts and file names. The case files are now `Pebble_Case.FCStd`, `Arcade_Case.FCStd`, `Radio_Case.FCStd` and `Tower_Case.FCStd`; the shapes are unchanged.
+- Firmware source: the manufacturer shown in Home Assistant is now "DIY". It compiles, but it is not installed. The device shows the old text until the next update.
+
 ## 2026-12-25 — three optional cases
 - Added the Arcade, Radio and Tower cases in `hardware/enclosure/optional-cases/`: FreeCAD, STEP, renders and the scripts that build them.
 - Print files are in `output/print/optional-cases/`: one Bambu Studio project per case for the A1 mini, plus an STL per part.
@@ -149,7 +153,7 @@
 - Neck: two identical ~19 x 16 channels either side of a 7 mm centre rib (was 14.5 USB + 9 mm wires); pegs removed; all 4 neck screws on the centre line; old foot bosses removed.
 - Base shell: USB exit 12.9 x 9 -> 18 x 12. Base plate: re-imported from its STEP (it was missing from the saved FCStd) and its 2 neck posts moved to the centre line.
 - Checked: no clashes with the hardware models (the 5 mm3 display/grip-rib overlap is the intended press fit, unchanged from v6); all parts single valid solids; STLs watertight.
-- New: `stl/P27_final_all_parts.stl` (v7, all 6), `stl/P27_v7_reprint_4_parts.stl`, STEP for the 4 changed parts, renders 01-11.
+- New: `stl/Pebble_final_all_parts.stl` (v7, all 6), `stl/Pebble_v7_reprint_4_parts.stl`, STEP for the 4 changed parts, renders 01-11.
 
 ## 2026-10-29 (late): enclosure v7b — print overhangs + anti-tip tail
 - Umang: the whole device tips backward; the face-down head prints badly at the rounded front edge and the window edge.
@@ -174,5 +178,5 @@
 ## 2026-10-30: enclosure v7c — head shell only
 - Umang (v7b print): the screen slips out of the 35.0 mm-wide window (the glass is ~35 × 48 mm), and the 8.1 mm camera hole makes the camera too visible.
 - Head shell: window back to a tight, straight 32.0 × 41.7 mm opening (0.5 mm beside the 31 mm picture, top edge at the picture top = 2 mm glass frame, 0.5 mm below); camera hole back to the v6 size (6.0 mm at the lens, 4.0 mm at the face). Outer 30° front chamfer, closed vents, header slots and floor openings unchanged; no clashes.
-- New print file `stl/P27_v7c_head_shell.stl`; `P27_final_all_parts.stl`, STEP and renders updated. The v7b 4-part reprint file moved to `archive/enclosure/`.
+- New print file `stl/Pebble_v7c_head_shell.stl`; `Pebble_final_all_parts.stl`, STEP and renders updated. The v7b 4-part reprint file moved to `archive/enclosure/`.
 

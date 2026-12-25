@@ -3,7 +3,7 @@
 The whole front (screen, camera, light sensor, radar) is one panel that slides in from the top like an elevator.
 The roof carries the two keys with the knob between them as the crown. The front leans back 10 degrees.
 """
-from p27lib import *
+from caselib import *
 
 W, D = 82.0, 78.0
 WALL = 2.4
@@ -164,7 +164,7 @@ def crown():
 
 
 def make():
-    c = Case('P27_Tower_Case', 'P27 Tower Case')
+    c = Case('Tower_Case', 'Tower Case')
     stone, bronze, dark = (0.86, 0.82, 0.73), (0.72, 0.5, 0.25), (0.16, 0.2, 0.22)
     c.part('Tower_Body', body(), dark)
     c.part('Front_Panel', moved(front(), FACE), stone)

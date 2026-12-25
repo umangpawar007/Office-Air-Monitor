@@ -1,4 +1,4 @@
-# Office Air Monitor (Project 27)
+# Office Air Monitor
 
 A desk device for an office. It shows air quality, keeps a simple timesheet, shows Claude and Codex usage, notices when someone is at the desk, and takes a photo when someone is there outside office hours. Everything reports to Home Assistant through Nabu Casa.
 

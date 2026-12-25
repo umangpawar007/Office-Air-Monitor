@@ -21,8 +21,8 @@ Three alternatives to the main [Pebble case](../README.md) for the same hardware
 | M3 × 10 countersunk | 6 | 16 | 12 |
 
 ## Files
-- `<case>/P27_*_Case.FCStd`: FreeCAD file with the printed parts (**CASE**) and the hardware (**HARDWARE**). `step/` has each part, `renders/` has the pictures.
-- `../../../output/print/optional-cases/<case>/P27_*_all_parts.3mf`: Bambu Studio project with every part, already oriented on two plates. Open it, choose your filament, slice, print.
+- `<case>/*_Case.FCStd`: FreeCAD file with the printed parts (**CASE**) and the hardware (**HARDWARE**). `step/` has each part, `renders/` has the pictures.
+- `../../../output/print/optional-cases/<case>/*_all_parts.3mf`: Bambu Studio project with every part, already oriented on two plates. Open it, choose your filament, slice, print.
 - The same folder has one STL per part, already oriented. `_x2` in the name means print two.
 - `source/`: the Python scripts that build the cases (see the end).
 
@@ -86,4 +86,4 @@ print(check.clashes(case))      # [] = no overlap
 finish.export(case, 'arcade')   # writes the FCStd, STEP and STL files
 ```
 
-`p27lib.py` holds the shared mounts and reads the hardware from `P27_Pebble_Case.FCStd`. The 3MF files are not rebuilt by the script; they come from Bambu Studio.
+`caselib.py` holds the shared mounts and reads the hardware from `Pebble_Case.FCStd`. The 3MF files are not rebuilt by the script; they come from Bambu Studio.

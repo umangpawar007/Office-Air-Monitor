@@ -14,7 +14,7 @@ static const char* ST = "oam/office/state";
 static const char* CMD = "oam/office/cmd/";
 
 static void dev(JsonObject d) {
-  d["ids"][0] = "oam_office"; d["name"] = "Office Air Monitor"; d["mf"] = "Project 27";
+  d["ids"][0] = "oam_office"; d["name"] = "Office Air Monitor"; d["mf"] = "DIY";
   d["mdl"] = "Waveshare ESP32-S3-LCD-2"; d["sw"] = OAM_FW_VERSION;
 }
 

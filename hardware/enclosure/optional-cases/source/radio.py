@@ -2,7 +2,7 @@
 
 Built upright in local coordinates (front at y = 0), then leaned back 12 degrees on two sled feet.
 """
-from p27lib import *
+from caselib import *
 
 W, H, DEPTH = 158.0, 104.0, 50.0
 T_F = 2.4            # front, sides, back cover
@@ -147,7 +147,7 @@ WORLD = App.Placement(V(0, 0, FOOT_H), App.Rotation(V(1, 0, 0), -LEAN))
 
 
 def make():
-    c = Case('P27_Radio_Case', 'P27 Radio Case')
+    c = Case('Radio_Case', 'Radio Case')
     white, grey, orange, dark = (0.94, 0.93, 0.89), (0.8, 0.8, 0.77), (0.93, 0.42, 0.1), (0.2, 0.2, 0.21)
     loc = []                                                    # local parts, moved into the leaning position at the end
 

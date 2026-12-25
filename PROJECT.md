@@ -2,7 +2,7 @@
 name: iot-office-air-monitor
 type: iot
 status: active
-summary: Project 27: office desk air-quality, timesheet, presence and after-hours camera device reporting to Home Assistant
+summary: Office desk air-quality, timesheet, presence and after-hours camera device reporting to Home Assistant
 repo: https://github.com/umangpawar007/Office-Air-Monitor
 runs_on: device (Waveshare ESP32-S3-LCD-2); home-assistant (Pi 5, via Nabu Casa)
 built_on: umang-ai

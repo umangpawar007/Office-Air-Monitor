@@ -3,7 +3,7 @@
 x = right, y = to the back, z = up. The body is an open box printed on its back; the control deck, screen
 panel and marquee are separate panels printed face down and screwed in through the side walls.
 """
-from p27lib import *
+from caselib import *
 
 W = 96.0            # outside width
 SW = 3.0            # side walls
@@ -170,7 +170,7 @@ def ball_knob():
 
 
 def make():
-    c = Case('P27_Arcade_Case', 'P27 Arcade Case')
+    c = Case('Arcade_Case', 'Arcade Case')
     dark, cream, orange = (0.13, 0.15, 0.2), (0.93, 0.89, 0.8), (0.9, 0.36, 0.14)
     c.part('Body', body(), dark, 'back down')
     c.part('Control_Deck', moved(deck(), DECK), cream, 'face down')

@@ -1,6 +1,6 @@
 # Enclosure "FLOAT 01 / Pebble" — v7c (2026-10-30)
 
-File: `P27_Pebble_Case.FCStd`. Group **CASE (printed)** = printed parts, **HARDWARE** = what goes inside (Waveshare board and SEN69C from the vendor STEP files, the rest are envelopes). Print files in `../../output/print/`, each part as STEP in `step/`, images in `renders/`.
+File: `Pebble_Case.FCStd`. Group **CASE (printed)** = printed parts, **HARDWARE** = what goes inside (Waveshare board and SEN69C from the vendor STEP files, the rest are envelopes). Print files in `../../output/print/`, each part as STEP in `step/`, images in `renders/`.
 
 Design: 86 × 78 × 30 head tilted back 20° on one oval neck, 88 × 64 × 18 base with the IN / OUT keys and the KY-040.
 
@@ -17,8 +17,8 @@ Three optional cases for the same hardware (Arcade, Radio, Tower) are in [option
 | Base plate | 4 × M3 × 10 countersunk into the base, 2 posts on the centre line + countersunk holes for the neck screws. **Tail**: a 17.6 mm tongue through the USB notch (under the cable) into a 3.5 mm bridge and two 18 mm prongs reaching 44 mm behind the base, under the head — keeps the device from tipping backward (balance point ~53 mm inside the support instead of ~12 mm). Stick-on feet under the plate **and under both prong ends** |
 
 ## Print file
-- `output/print/P27_final_all_parts.stl` = all 6 parts (v7b) on one plate, already oriented, 200 × 194 mm (fits a 220 × 220 bed).
-- `output/print/P27_v7c_head_shell.stl` = **only the head shell** (v7c), face down, 86 × 78 mm. All other parts are unchanged from v7b.
+- `output/print/Pebble_final_all_parts.stl` = all 6 parts (v7b) on one plate, already oriented, 200 × 194 mm (fits a 220 × 220 bed).
+- `output/print/Pebble_v7c_head_shell.stl` = **only the head shell** (v7c), face down, 86 × 78 mm. All other parts are unchanged from v7b.
 
 | Part | Orientation on the plate |
 |---|---|

@@ -6,7 +6,7 @@ import Mesh
 import MeshPart
 import Part
 
-import p27lib as L
+import caselib as L
 
 V = App.Vector
 # parts of one module that touch or plug into each other on purpose

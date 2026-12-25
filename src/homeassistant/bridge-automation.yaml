@@ -3,7 +3,7 @@
 # The real webhook id is a secret: config/secrets.local.json -> ha.webhook_id (also in the device NVS).
 alias: Office Air Monitor – bridge
 description: >-
-  Project 27. Device (non-admin HA user, via Nabu Casa) posts {m:[{t,p,r}]} to this webhook -> local MQTT
+  Office Air Monitor. Device (non-admin HA user, via Nabu Casa) posts {m:[{t,p,r}]} to this webhook -> local MQTT
   (only oam/office/* and homeassistant/*/oam_office* topics). HA controls publish oam/office/cmd/<key> ->
   retained command bus oam/office/cmdbus that the device watches.
 mode: queued

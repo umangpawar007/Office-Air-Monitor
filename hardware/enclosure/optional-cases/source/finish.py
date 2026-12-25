@@ -21,7 +21,7 @@ def export(case, short):
     doc = case.document()
     Gui.getDocument(doc.Name).activeView().viewIsometric()
     Gui.SendMsgToActiveView('ViewFit')
-    doc.saveAs(os.path.join(d, 'P27_%s_Case.FCStd' % short.capitalize()))
+    doc.saveAs(os.path.join(d, '%s_Case.FCStd' % short.capitalize()))
     files = []
     for p in case.parts:
         s = p['shape'][0] if isinstance(p['shape'], list) else p['shape']
