@@ -1,191 +1,359 @@
-"""Optional case 3: TOWER. An Art Deco skyscraper.
+"""Optional case: TOWER. A narrow-waisted column with fine ribs that twist as they rise.
 
-The whole front (screen, camera, light sensor, radar) is one panel that slides in from the top like an elevator.
-The roof carries the two keys with the knob between them as the crown. The front leans back 10 degrees.
+A leaning plane slices the front into a petal: that is the face panel with everything that looks at the user.
+A flat rear panel carries the air sensors. Both panels print face down and hang in the ribbed body; the crown
+(keys and knob) locks them at the top. x = right, y = to the back, z = up, the column axis is x = y = 0.
 """
 from caselib import *
 
-W, D = 82.0, 78.0
-WALL = 2.4
-Z0, Z1 = 16.0, 139.0        # body (above the plinth, below the roof)
-LEAN = 10.0
-T_P = 2.4
-SLOT = 3.0                  # panel sits 3 mm behind the pillars
-PW = 34.2                   # half width of the front panel
-OPEN = 31.5                 # half width of the front opening
-PANEL_LEN = 124.4
-ROOF_T = 3.0
-HI = W / 2 - WALL
 rad = math.radians
-TAN, COS, SIN = math.tan(rad(LEAN)), math.cos(rad(LEAN)), math.sin(rad(LEAN))
 
-yf = lambda z: z * TAN                               # front plane of the pillars
-FACE = front_panel(yf(Z0) + SLOT / COS, Z0, LEAN)    # front panel frame (outer face of the panel, Y = 0 at the bottom)
-BACK = rear_panel(D, 0)
-ROOF_Z = Z1 + ROOF_T
-ROOF = top_panel(0, ROOF_Z)
+# ---------------------------------------------------------------- the shape
+R_WAIST, R_BASE, R_TOP, Z_WAIST = 41.5, 46.0, 44.5, 104.0
+Z_BODY, Z_CROWN, Z_DECK, Z_RIM = 4.0, 162.0, 164.4, 173.0       # body bottom, joint, key deck, top edge
+WALL = 3.3                  # from the rib crests to the inside
+RIBS, RIB_DEPTH, TWIST = 44, 1.3, 78.0
+LEAN = 13.0
+T_P = 2.4
+FY, FZ = -34.6, 54.0        # one point of the leaning face plane
+YB = 31.0                   # rear plane
+REAR_Z0 = 15.0              # bottom of the rear panel
 
-BOARD = (0.0, 56.0)
-CAM = (0.0, 56.0 + 38.5)
-LIGHT = (-21.0, 56.0 + 46.3)
-RADAR = (21.0, 56.0 + 49.0)
-KNOB_Y = 40.0
-KEYS = [(-24.0, KNOB_Y), (24.0, KNOB_Y)]
-SEN_Z = Z0 + 12.95          # the sensor stands on the plinth
-CO_Z = 87.5
-PILLAR_X = 37.7
-ROOF_SCREWS = [(-PILLAR_X, yf(Z1) + 4.4), (PILLAR_X, yf(Z1) + 4.4), (-34.6, D - 6.4), (34.6, D - 6.4)]
-BASE_SCREWS = [(-PILLAR_X, yf(Z0) + 4.6), (PILLAR_X, yf(Z0) + 4.6), (-34.6, D - 6.4), (34.6, D - 6.4)]
+TAN, COS = math.tan(rad(LEAN)), math.cos(rad(LEAN))
+yf = lambda z: FY + (z - FZ) * TAN
+ZB = 96.0                                       # height of the board origin
+FACE = front_panel(yf(ZB), ZB, LEAN)            # face frame, origin = board origin
+BACK = rear_panel(YB, 0)
+DECK = top_panel(0, Z_DECK)
+
+CAM = (0.0, 46.5)
+LIGHT = (-22.0, 46.5)
+RADAR = (21.6, 48.6)
+SEN_Z, CO_Z = 58.0, 120.0
+KNOB = (0.0, 11.0)
+KEYS = [(-24.2, 9.0), (24.2, 9.0)]
+KNOB_TURN = 90.0            # the encoder header points to the left
+FRONT_SCREWS = [(-32.7, -2.4), (32.7, -2.4)]    # crown -> face panel
+BODY_SCREWS = [(-31.0, 22.5), (31.0, 22.5)]     # crown -> body
+REAR_SCREW = (0.0, 24.9)                        # crown -> rear panel
+BASE_SCREWS = [(s * 35.5 * math.cos(rad(a)), 35.5 * math.sin(rad(a))) for s in (-1, 1) for a in (-28, 30)]
 
 
-def slab(d0, d1, x0, x1, z0=Z0 - 1, z1=Z1 + 1):
-    """Block between two planes parallel to the front, d measured straight into the case."""
-    a, b = d0 / COS, d1 / COS
-    return prism_x([(yf(z0) + a, z0), (yf(z0) + b, z0), (yf(z1) + b, z1), (yf(z1) + a, z1)], x0, x1)
+def smooth(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def radius(z):
+    if z < Z_WAIST:
+        return R_WAIST + (R_BASE - R_WAIST) * ((Z_WAIST - z) / Z_WAIST) ** 2
+    return R_WAIST + (R_TOP - R_WAIST) * ((z - Z_WAIST) / (Z_RIM - Z_WAIST)) ** 2
+
+
+def rib_height(phi, z):
+    """Ribs grow out of the smooth front, and calm down at the top and bottom edge."""
+    a = abs((math.degrees(phi) + 90 + 180) % 360 - 180)
+    return RIB_DEPTH * smooth((a - 42) / 38) * smooth((z - Z_BODY) / 12) * smooth((Z_RIM - z) / 10)
+
+
+def at_height(surf, z):
+    """Row parameter where the surface is at height z (every row of the grid is level, so one number is enough)."""
+    u = surf.bounds()[0]
+    lo, hi = surf.bounds()[2:]
+    if abs(surf.value(u, lo).z - z) < 1e-7:
+        return lo
+    if abs(surf.value(u, hi).z - z) < 1e-7:
+        return hi
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if surf.value(u, mid).z < z else (lo, mid)
+    return (lo + hi) / 2
+
+
+def surface(grid):
+    """Spline surface through a grid of points. The spacing is the same for every patch, so neighbours share their edge exactly."""
+    def curve(pts, par):
+        c = Part.BSplineCurve()
+        c.interpolate(Points=pts, Parameters=par)
+        return c
+    nu, nv = len(grid), len(grid[0])
+    pv = [(p.z - grid[0][0].z) / (grid[0][-1].z - grid[0][0].z) for p in grid[0]]
+    pu = [i / (nu - 1.0) for i in range(nu)]
+    cols = [curve(c, pv) for c in grid]
+    rows = [curve([c.getPole(j + 1) for c in cols], pu) for j in range(cols[0].NbPoles)]
+    a, b = rows[0], cols[0]
+    s = Part.BSplineSurface()
+    s.buildFromPolesMultsKnots([[r.getPole(i + 1) for r in rows] for i in range(a.NbPoles)], a.getMultiplicities(), b.getMultiplicities(),
+                               a.getKnots(), b.getKnots(), False, False, a.Degree, b.Degree)
+    return s
+
+
+def reeds(n, zs, twist, point, z0, z1, k=6):
+    """Closed solid of n reeds, one spline face each, trimmed exactly at z0 and z1. point(phi, z, s): s = 0..1 across a reed."""
+    faces = []
+    for i in range(n):
+        grid = []
+        for j in range(k + 1):
+            col = []
+            for z in zs:
+                phi = (i + j / k) * 2 * math.pi / n + rad(twist) * (z - zs[0]) / (zs[-1] - zs[0])
+                r = point(phi, z, math.sin(math.pi * j / k) if 0 < j < k else 0.0)
+                col.append(V(r * math.cos(phi), r * math.sin(phi), z))
+            grid.append(col)
+        s = surface(grid)
+        u0, u1, _, _ = s.bounds()
+        s.segment(u0, u1, at_height(s, z0), at_height(s, z1))
+        faces.append(s.toShape())
+    sh = Part.makeShell(faces)
+    sh.sewShape()
+    rims = [Part.Wire(Part.__sortEdges__([e for e in sh.Edges if e.BoundBox.ZMax < z0 + 0.01])),
+            Part.Wire(Part.__sortEdges__([e for e in sh.Edges if e.BoundBox.ZMin > z1 - 0.01]))]
+    sh = Part.makeShell(sh.Faces + [Part.Face(w) for w in rims])
+    sh.sewShape()
+    s = Part.makeSolid(sh)
+    return s if s.Volume > 0 else s.reversed()
+
+
+def ribbed(z0, z1):
+    """The outside of the column between two heights."""
+    zs = [Z_BODY, 7, 10, 14, 20, 30, 42, 56, 70, 84, 98, 112, 126, 140, 152, Z_CROWN, 165, 168, 170.5, Z_RIM]
+    return reeds(RIBS, zs, TWIST, lambda phi, z, s: radius(z) - rib_height(phi, z) * (1 - s), z0, z1)
+
+
+def bore(d, z0, z1):
+    """Smooth solid of revolution, d inside the rib crests."""
+    zs = [z0 + (z1 - z0) * i / 14.0 for i in range(15)]
+    b = Part.BSplineCurve()
+    b.interpolate([V(radius(z) - d, 0, z) for z in zs])
+    w = Part.Wire([b.toShape(), Part.makeLine(V(radius(z1) - d, 0, z1), V(0, 0, z1)), Part.makeLine(V(0, 0, z1), V(0, 0, z0)),
+                   Part.makeLine(V(0, 0, z0), V(radius(z0) - d, 0, z0))])
+    return Part.Face(w).revolve(V(), V(0, 0, 1), 360)
+
+
+def _plate(half, z_low, z_high, to_y, inset, n=26):
+    """Outline (panel frame) of a panel whose half width at height z is half(z); inset > 0 makes it smaller."""
+    zs = [z_low + (z_high - z_low) * (1 - math.cos(math.pi / 2 * i / n)) for i in range(n + 1)]
+    pts = [(half(z) - inset, to_y(z)) for z in zs]
+    return [(max(x, 0.0), y) for x, y in pts]
+
+
+def _face_half(z, d=WALL):
+    q = (radius(z) - d) ** 2 - yf(z) ** 2
+    return math.sqrt(q) if q > 0 else 0.0
+
+
+Z_TIP = 8.0
+while _face_half(Z_TIP) <= 0:
+    Z_TIP += 0.02
+face_y = lambda z: (z - ZB) / COS
+
+
+def petal(inset, d0, d1, top=Z_CROWN):
+    """Petal prism in the face frame, from depth d0 to d1 (positive = into the case)."""
+    zs = [Z_TIP + (top - Z_TIP) * (i / 24.0) ** 2 for i in range(25)]
+    pts = [V(_face_half(z), face_y(z), 0) for z in zs]
+    right = Part.BSplineCurve()
+    right.interpolate([V(-p.x, p.y, 0) for p in reversed(pts[1:])] + pts)          # one smooth curve round the tip
+    e = right.toShape()
+    closed = Part.Wire([e, Part.makeLine(pts[-1], V(-pts[-1].x, pts[-1].y, 0))])
+    f = Part.Face(closed)
+    if abs(inset) > 1e-6:
+        big = _long_petal()
+        f = Part.Face(big.makeOffset2D(-inset, 0, False, False, False).Wires[0]) if inset else f
+        y1 = face_y(top)
+        f = f.common(Part.makePlane(200, 300, V(-100, y1 - 300, 0)))
+        f = f.Faces[0]
+    s = f.extrude(V(0, 0, -(d1 - d0)))
+    s.translate(V(0, 0, -d0))
+    return s
+
+
+def _long_petal():
+    """The petal carried 12 mm past the joint, so offsets stay clean at the top edge."""
+    top = Z_CROWN + 12
+    zs = [Z_TIP + (top - Z_TIP) * (i / 24.0) ** 2 for i in range(25)]
+    pts = [V(_face_half(z), face_y(z), 0) for z in zs]
+    c = Part.BSplineCurve()
+    c.interpolate([V(-p.x, p.y, 0) for p in reversed(pts[1:])] + pts)
+    return Part.Face(Part.Wire([c.toShape(), Part.makeLine(pts[-1], V(-pts[-1].x, pts[-1].y, 0))]))
+
+
+def spine(inset, d0, d1, top=Z_CROWN, bottom=REAR_Z0):
+    """Rear panel outline (hourglass) as a prism in the BACK frame."""
+    half = lambda z: math.sqrt((radius(z) - WALL) ** 2 - YB ** 2) - inset
+    z0 = bottom + inset
+    zs = [z0 + (top - z0) * i / 16.0 for i in range(17)]
+    a, b = Part.BSplineCurve(), Part.BSplineCurve()
+    a.interpolate([V(half(z), z, 0) for z in zs])
+    b.interpolate([V(-half(z), z, 0) for z in zs])
+    w = Part.Wire(Part.__sortEdges__([a.toShape(), b.toShape(), Part.makeLine(V(half(z0), z0, 0), V(-half(z0), z0, 0)),
+                                      Part.makeLine(V(half(top), top, 0), V(-half(top), top, 0))]))
+    s = Part.Face(w).extrude(V(0, 0, -(d1 - d0)))
+    s = s.makeFillet(max(6.0 - inset, 2.0), [e for e in s.Edges if e.BoundBox.ZLength > 0.5 and e.BoundBox.YMax < z0 + 0.1])
+    s.translate(V(0, 0, -d0))
+    return s
+
+
+LEDGE = 2.6                 # thickness of the ledge behind the panels
+FRAME_D = T_P + 0.15 + LEDGE
+
+
+def half_space(pl, d0, d1):
+    return moved(box(-90, 90, -150, 250, -d1, -d0), pl)
 
 
 def body():
-    outer = prism_x([(yf(Z0), Z0), (D, Z0), (D, Z1), (yf(Z1), Z1)], -W / 2, W / 2)
-    vert = [e for e in outer.Edges if abs(abs(e.CenterOfMass.x) - W / 2) < 0.01 and e.BoundBox.ZLength > 50 and e.CenterOfMass.y > 60]
-    outer = outer.makeFillet(5.0, vert)
-    hollow = slab(8.6, 300, -HI, HI).common(box(-HI, HI, -10, D - WALL, 0, 200))
-    lip_open = slab(-1, 9, -OPEN, OPEN)                                  # front opening, open at the top
-    groove = slab(SLOT - 0.15, SLOT + T_P + 0.15, -PW - 0.3, PW + 0.3)     # elevator rail
-    blank = outer.cut([hollow, lip_open, groove]).removeSplitter()
+    outer = ribbed(Z_BODY, Z_CROWN)
+    front_cut, back_cut = half_space(FACE, -90, 0), half_space(BACK, -90, 0)
+    blank = outer.cut([front_cut, back_cut])
+    hollow = blank.cut(bore(WALL, Z_BODY - 1, Z_CROWN + 1))
+    # frames round the two openings, with the ledge the panels rest on
+    fr = blank.common(half_space(FACE, 0, FRAME_D))
+    rr = blank.common(half_space(BACK, 0, FRAME_D))
+    s = hollow.multiFuse([fr, rr])
     adds, cuts = [], []
-    for s in (-1, 1):                                                    # rear corner posts for roof and plinth screws
-        adds.append(box(s * 30.6, s * (HI + 0.3), D - 10.6, D - WALL + 0.3, Z0, Z1))
-    # SEN69C: slides up from below between two rails, the plinth closes it in
-    sy = D - WALL - SEN_BACK
-    for s in (-1, 1):
-        adds.append(box(s * 27.9, s * 30.9, sy - 2.6, D - WALL + 0.3, Z0, Z0 + 26.4))
-        adds.append(box(s * 24.4, s * 30.9, sy - 2.6, sy - 0.15, Z0, Z0 + 26.4))
-        # top stop with a 45 degree underside
-        adds.append(prism_y([(s * 30.8, Z0 + 23.0), (s * 30.8, Z0 + 29.2), (s * 24.6, Z0 + 29.2)], D - WALL - 7, D - WALL + 0.3))
-    cuts += mv(sen_windows(WALL), BACK.multiply(T(0, SEN_Z)))
-    # CO sensor: drops into two fins from the top
-    fy = D - WALL - 0.3 - CO_PROBE                     # probe side of the board
-    zb = CO_Z - 20.5
-    for s in (-1, 1):
-        x0, x1 = s * 14.7, s * 18.0
-        prof = lambda y0: [(D - WALL + 0.3, zb - 1.8 - (D - WALL - y0)), (D - WALL + 0.3, CO_Z + 16.5), (y0, CO_Z + 16.5), (y0, zb - 1.8)]
-        fin = prism_x(prof(fy - 1.6 - 2.6), min(x0, x1), max(x0, x1))
-        adds.append(fin)
-        cuts.append(box(s * 14.0, s * 16.2, fy - 1.6 - 0.25, fy + 0.1, zb, CO_Z + 20))
-    r = 10.7
-    tear = cyl(0, 0, r, -WALL - 1, 1).fuse(prism_z([(-r * 0.7071, r * 0.7071), (-3.0, r * 1.4142 - 3.0), (3.0, r * 1.4142 - 3.0), (r * 0.7071, r * 0.7071)],
-                                                  -WALL - 1, 1))
-    cuts.append(moved(tear, BACK.multiply(T(0, CO_Z))))
-    # Art Deco flutes: pillars and side walls, 0.8 mm deep
-    for s in (-1, 1):
-        cuts.append(slab(-1, 0.8, s * 36.25 - 0.9, s * 36.25 + 0.9, Z0 + 6, Z1 - 6))
-        for i in range(6):
-            y = 34 + i * 7
-            cuts.append(rbox(-0.9, 0.9, Z0 + 6, Z1 - 6 - abs(i - 2.5) * 5, -0.8, 1, 0.85).transformed(
-                App.Placement(V(s * W / 2, y, 0), App.Rotation(V(0, s, 0), V(0, 0, 1), V(s, 0, 0), 'ZXY')).toMatrix(), True))
-    for i in range(5):                                                    # rear windows of the skyscraper = warm air out
-        x = -20 + i * 10.0
-        cuts.append(moved(box(-1.6, 1.6, 106, 128, -WALL - 1, 1), BACK.multiply(T(x, 0))))
-    for x, y in ROOF_SCREWS:
-        cuts.append(cyl(x, y, PILOT / 2, Z1 - 9, Z1 + 1))
+    cuts += [moved(petal(-0.2, -1, T_P + 0.15, Z_CROWN + 9), FACE), moved(petal(2.2, 0, 30, Z_CROWN + 9), FACE)]
+    cuts += [moved(spine(-0.2, -1, T_P + 0.15), BACK), moved(spine(2.2, 0, 20), BACK)]
+    inside = bore(WALL - 0.6, Z_BODY - 1, Z_CROWN)
+    for x, y in BODY_SCREWS:                                    # posts for the crown, growing out of the wall at 45 degrees
+        a = math.atan2(y, x)
+        post = cyl(x, y, 3.8, Z_CROWN - 11, Z_CROWN).fuse(moved(box(0, 8, -3.8, 3.8, Z_CROWN - 11, Z_CROWN), T(x, y).multiply(RZ(math.degrees(a)))))
+        low = moved(prism_y([(-3.8, Z_CROWN - 11), (8, Z_CROWN - 11), (8, Z_CROWN - 22.8)], -3.8, 3.8), T(x, y).multiply(RZ(math.degrees(a))))
+        adds += [post.common(inside), low.common(inside)]
+        cuts.append(cyl(x, y, PILOT / 2, Z_CROWN - 9.5, Z_CROWN + 1))
+    base_in = bore(WALL - 0.6, Z_BODY, Z_BODY + 14)
     for x, y in BASE_SCREWS:
-        cuts.append(cyl(x, y, PILOT / 2, Z0 - 1, Z0 + 9))
-    return build(blank, adds, cuts)
+        a = math.degrees(math.atan2(y, x))
+        adds.append(cyl(x, y, 3.8, Z_BODY, Z_BODY + 9).fuse(moved(box(0, 9, -3.8, 3.8, Z_BODY, Z_BODY + 9), T(x, y).multiply(RZ(a)))).common(base_in))
+        cuts.append(cyl(x, y, PILOT / 2, Z_BODY - 1, Z_BODY + 8))
+    cuts.append(box(-7.5, 7.5, 20, 60, Z_BODY - 1, Z_BODY + 1.6).fuse(           # arch for the USB cable
+        Part.makeCylinder(7.5, 40, V(0, 20, Z_BODY + 1.5), V(0, 1, 0))))
+    s = s.removeSplitter()
+    return build(s, adds, cuts)
 
 
-def front():
-    """The elevator: everything that faces the user."""
-    base = box(-PW, PW, 0.7, PANEL_LEN, -T_P, 0)
+def _hook(x, y, w):
+    """Hook at the lower edge of a panel (panel frame): reaches 2.4 mm behind the ledge, 45 degree underside for printing."""
+    z0, z1 = -T_P + 0.3, -(FRAME_D + 0.25)
+    pts = [(y + 6.5, z0), (y + 2.5, z0), (y + 2.5, z1 + 0.0), (y - 0.2, z1 - 2.7), (y - 0.2, z1 - 3.4), (y + 6.5, z1 - 3.4)]
+    return prism_x(pts, x - w / 2, x + w / 2)
+
+
+def _screw_block(pl, x, y, w=8.5, h=11.0, d=9.0):
+    """Block on the back of a panel that takes a vertical crown screw. Returns (add, cut) in the panel frame."""
+    add = moved(box(x - w / 2, x + w / 2, y - d, y + d, Z_CROWN - h, Z_CROWN - 0.15), pl.inverse())
+    cut = moved(cyl(x, y, PILOT / 2, Z_CROWN - 9.5, Z_CROWN + 1), pl.inverse())
+    return add, cut
+
+
+def face():
+    """The petal: screen, camera, light sensor and radar."""
+    base = petal(0.0, 0, T_P)
+    base = base.common(box(-90, 90, -150, face_y(Z_CROWN) - 0.15, -9, 9))
     adds, cuts = [], []
-    for (a, c), p in ((board_mount(T_P), T(*BOARD)), (camera_mount(T_P), T(*CAM)), (light_mount(T_P, rails=True), T(*LIGHT)),
+    for (a, c), p in ((board_mount(T_P), T()), (camera_mount(T_P), T(*CAM)), (light_mount(T_P, rails=True), T(*LIGHT)),
                       (radar_mount(T_P, rails=True), T(*RADAR))):
         adds += mv(a, p); cuts += mv(c, p)
-    # stepped deco frame round the screen and the street door below it
-    for d, y0, y1 in ((19.0, 56 - 25.5, 56 + 23.6), (21.6, 56 - 28.1, 56 + 26.2)):
-        cuts.append(box(-d, d, y0, y1, -0.6, 1).cut(box(-d + 0.9, d - 0.9, y0 + 0.9, y1 - 0.9, -2, 2)))
-    for h, x in ((20, 0), (17, 5), (13, 10), (9, 15)):
-        for s in ((-1, 1) if x else (1,)):
-            cuts.append(box(s * x - 0.8, s * x + 0.8, 3.0, 3.0 + h, -0.6, 1))
+    x1, y1, r = -LIGHT[0], LIGHT[1], 9.0                                # fine capsule line round light eye, camera and hidden radar
+    line = rbox(-x1 - r, x1 + r, y1 - r, y1 + r, -0.4, 1, r - 0.01).cut(rbox(-x1 - r + 0.8, x1 + r - 0.8, y1 - r + 0.8, y1 + r - 0.8, -1, 2, r - 0.81))
+    cuts.append(line)
+    keep = petal(2.6, T_P - 0.3, 40)                                    # nothing may touch the ledge
+    adds = [a.common(keep.fuse(box(-90, 90, -150, 90, -T_P, 0))) for a in adds]
+    adds.append(_hook(0, face_y(Z_TIP) + 2.2 + 2.0, 7.0).common(petal(0.0, 0, 30)))
+    for x, y in FRONT_SCREWS:
+        a, c = _screw_block(FACE, x, y, w=16.0, h=8.0)
+        a = a.cut(box(-29.9, 29.9, -90, 90, -90, 9))                            # room for the radar and light boards
+        a = a.common(moved(box(-90, 90, -60, 1.0, 0, 200), FACE.inverse()))     # stays clear of the keys
+        a = a.common(box(-90, 90, -90, 90, -17.5, -T_P + 0.3)).common(keep)                # inside the opening, so the face can tilt out
+        a = a.common(moved(bore(WALL + 0.35, Z_TIP, Z_CROWN), FACE.inverse()))
+        adds.append(a); cuts.append(c)
     return build(base, adds, cuts)
 
 
-def roof():
-    y0, y1 = yf(Z1) , D
-    b = box(-W / 2, W / 2, y0, y1, Z1, ROOF_Z)
-    b = b.makeFillet(5.0, [e for e in b.Edges if e.BoundBox.ZLength > 1 and e.CenterOfMass.y > 60])
-    b = b.makeChamfer(1.0, [e for e in b.Edges if e.BoundBox.ZMin > ROOF_Z - 0.01])
-    cuts = []
-    for x, y in KEYS:
-        cuts += mv(key_cut(ROOF_T), ROOF.multiply(T(x, y)))
-    cuts += mv(knob_cut(ROOF_T), ROOF.multiply(T(0, KNOB_Y)))
-    cuts.append(box(-11, 11, KNOB_Y - 9, D - 8, Z1 - 1, Z1 + ROOF_T - 2.4))          # 2.4 mm under the knob so the nut has enough thread
-    for x, y in ROOF_SCREWS:
-        cuts += csk_cut(x, y, ROOF_Z, ROOF_T + 1)
-    for i in range(7):                                                                # warm air out
-        x = -18 + i * 6.0
-        cuts.append(rbox(x - 1.4, x + 1.4, 60, 71, Z1 - 1, ROOF_Z + 1, 1.35))
-    return build(b, (), cuts)
-
-
-def plinth():
-    """Two-step base. Printed upside down; the cable lies in the open underside and leaves at the back."""
-    w1, w2 = W / 2 + 7, W / 2 + 3.5
-    f1, f2, r1, r2 = -6.0, -2.5, D + 6, D + 2.5
-    low = rbox(-w1, w1, f1, r1, 0, 8, 9.0)                        # 45 degree moulding: no ledge in the air when printed upside down
-    low = low.makeChamfer(3.5, [e for e in low.Edges if e.BoundBox.ZMin > 7.99])
-    s = low.fuse(rbox(-w2, w2, f2, r2, 7.9, Z0, 5.5))
-    inner = rbox(-w1 + 3, w1 - 3, f1 + 3, r1 - 3, -1, 8.5, 6.0)
-    inner = inner.makeChamfer(3.5, [e for e in inner.Edges if e.BoundBox.ZMin > 8.49])
-    inner2 = rbox(-w2 + 3, w2 - 3, f2 + 3, r2 - 3, 4.9, Z0 - 3.0, 2.5)
-    hole = box(-29, 29, yf(Z0) + 11, D - WALL - SEN_BACK - 4, Z0 - 4, Z0 + 1)            # cables come down here
-    cuts = [inner, inner2, hole, box(-9, 9, D - 8, r1 + 1, -1, 9.0)]
-    s = s.cut(cuts[0:2]).removeSplitter()
-    adds = [cyl(x, y, 4.6, 5.2, Z0 - 1) for x, y in BASE_SCREWS]
-    c2 = cuts[2:]
-    for x, y in BASE_SCREWS:
-        c2 += [cyl(x, y, CLEAR / 2, 0, Z0 + 1), cone(x, y, Z0 - 4.6 + 0.0, CSK_D / 2, Z0 - 3.0, CLEAR / 2), cyl(x, y, CSK_D / 2, 0, Z0 - 4.59)]
-    return build(s, adds, c2)
+def rear():
+    """Hourglass panel with the SEN69C (upright, inlets on top) and the CO sensor."""
+    base = spine(0.0, 0, T_P)
+    base = base.common(box(-90, 90, 0, Z_CROWN - 0.15, -9, 9))
+    adds, cuts = [], []
+    a, c = sen_mount(T_P)
+    p = T(0, SEN_Z).multiply(RZ(90))
+    adds += mv(a, p); cuts += mv(c, p)
+    a, c = co_mount(T_P, -(T_P + 0.3 + CO_PROBE))
+    adds += mv(a, T(0, CO_Z)); cuts += mv(c, T(0, CO_Z))
+    keep = spine(2.6, T_P - 0.3, 45, top=Z_CROWN).fuse(box(-90, 90, -9, 190, -T_P, 0))
+    adds = [x.common(keep) for x in adds]
+    adds.append(_hook(-15, REAR_Z0 + 2.2, 7.0)); adds.append(_hook(15, REAR_Z0 + 2.2, 7.0))
+    a, c = _screw_block(BACK, *REAR_SCREW, w=9.0, d=3.9)
+    adds.append(a.common(box(-90, 90, 0, 190, -12, -T_P + 0.3))); cuts.append(c)
+    for i in range(5):                                                  # warm air out
+        x = (i - 2) * 6.5
+        cuts.append(rbox(x - 1.4, x + 1.4, 141.5, 149.0, -T_P - 1, 1, 1.35))
+    return build(base, adds, cuts)
 
 
 def crown():
-    """Stepped skyscraper crown = the knob. Z = 0 at the roof."""
-    tiers = [(12.8, 0.8, 13.0), (10.2, 12.9, 18.0), (7.4, 17.9, 22.0), (4.2, 21.9, 25.5)]
-    ts = []
-    for r, z0, z1 in tiers:
-        t = prism_z([(r * math.cos(rad(22.5 + i * 45)) / math.cos(rad(22.5)), r * math.sin(rad(22.5 + i * 45)) / math.cos(rad(22.5))) for i in range(8)], z0, z1)
-        ts.append(t.makeChamfer(0.6, [e for e in t.Edges if e.BoundBox.ZMin > z1 - 0.01]))
-    ts.append(cone(0, 0, 25.4, 1.9, 33.0, 0.9))
-    cuts = [cyl(0, 0, 7.6, 0, 3.0), cone(0, 0, 2.99, 7.6, 6.8, 3.8), d_bore(3.0, 17.9)]
-    for i in range(8):
-        a = i * 45
-        for k in (-3.2, 0, 3.2):
-            cuts.append(moved(box(12.3, 14, k - 0.6, k + 0.6, 2.8, 11.4), RZ(a)))
-    return build(ts[0], ts[1:], cuts)
+    """Sunken key deck inside a raised rim. The ribs run through the joint into the rim."""
+    outer = ribbed(Z_CROWN, Z_RIM).cut([half_space(FACE, -90, 0), half_space(BACK, -90, 0)])
+    well = bore(WALL - 0.2, Z_DECK, Z_RIM + 0.0).cut([half_space(FACE, -90, 3.1), half_space(BACK, -90, 3.1)])
+    well = well.fuse(well.translated(V(0, 0, 2.0)))
+    cuts = [well]
+    for x, y in KEYS:
+        cuts += mv(key_cut(Z_DECK - Z_CROWN), DECK.multiply(T(x, y)))
+    cuts += mv(knob_cut(Z_DECK - Z_CROWN), DECK.multiply(T(*KNOB)))
+    for x, y in FRONT_SCREWS + BODY_SCREWS + [REAR_SCREW]:
+        cuts += csk_cut(x, y, Z_DECK, 4, extra=9)
+    return build(outer, (), cuts)
+
+
+def base():
+    """Solid foot, a little smaller than the body, so the column floats on a shadow line."""
+    r = R_BASE - 3.5
+    s = cyl(0, 0, r, 0, Z_BODY).common(box(-60, 60, -60, YB - 3.5, -1, 9))
+    s = s.makeChamfer(1.0, [e for e in s.Edges if e.BoundBox.ZMax < 0.01])
+    cuts = []
+    for x, y in BASE_SCREWS:
+        cuts += csk_cut(x, y, 0, Z_BODY + 1, up=False)
+    return build(s, (), cuts)
+
+
+def knob():
+    """The knob repeats the column: a small twisted, waisted cylinder. Z = 0 at the deck."""
+    z0, z1, n, twist = 0.8, 20.0, 22, 60.0
+    rk = lambda z: 11.2 + 1.1 * ((z - 11.0) / 9.0) ** 2
+    zs = [z0 + (z1 - z0) * i / 9.0 for i in range(10)]
+    s = reeds(n, zs, twist, lambda phi, z, q: rk(z) - 0.75 * smooth((z1 - z) / 3.0) * (1 - q), z0, z1, k=4)
+    r = 30.0
+    dish = Part.makeSphere(r, V(0, 0, z1 + r - 1.3))
+    cuts = [dish, cyl(0, 0, 7.6, z0 - 1, 3.0), cone(0, 0, 2.99, 7.6, 6.8, 3.8), d_bore(3.0, 17.6)]
+    return build(s, (), cuts)
 
 
 def make():
     c = Case('Tower_Case', 'Tower Case')
-    stone, bronze, dark = (0.86, 0.82, 0.73), (0.72, 0.5, 0.25), (0.16, 0.2, 0.22)
-    c.part('Tower_Body', body(), dark)
-    c.part('Front_Panel', moved(front(), FACE), stone)
-    c.part('Roof', roof(), stone)
-    c.part('Plinth', plinth(), stone)
-    bp = FACE.multiply(T(*BOARD, BOARD_Z))
+    bone, black, copper = (0.90, 0.87, 0.81), (0.07, 0.07, 0.08), (0.80, 0.42, 0.22)
+    c.part('Tower_Body', body(), bone)
+    c.part('Petal_Face', moved(face(), FACE), black)
+    c.part('Rear_Panel', moved(rear(), BACK), black)
+    c.part('Crown', crown(), bone)
+    c.part('Foot', base(), black)
+    bp = FACE.multiply(T(0, 0, BOARD_Z))
     cam, li, rd = FACE.multiply(T(*CAM, CAM_Z)), FACE.multiply(T(*LIGHT, -(T_P + LIGHT_GAP))), FACE.multiply(T(*RADAR, RADAR_Z))
-    c.part('Board_Frame', moved(board_frame(), bp), stone)
-    c.part('Camera_Bar', moved(camera_bar(), cam.multiply(T(0, 0, -10))), stone)
-    kn = ROOF.multiply(T(0, KNOB_Y))
-    c.part('Crown_Knob', moved(crown(), kn), bronze)
+    c.part('Board_Frame', moved(board_frame(), bp), black)
+    c.part('Camera_Bar', moved(camera_bar(), cam.multiply(T(0, 0, -10))), black)
+    sen = BACK.multiply(T(0, SEN_Z, -T_P)).multiply(RZ(90))
+    cl = [sen.multiply(T(33, 0, -SEN_BACK)), sen.multiply(T(-33, 0, -SEN_BACK)).multiply(RZ(180))]
+    c.part('SEN69C_Clamp', [moved(sen_cleat(), p) for p in cl], black, qty=2)
+    kn = DECK.multiply(T(*KNOB))
+    c.part('Twist_Knob', moved(knob(), kn.multiply(RZ(KNOB_TURN))), copper)
 
-    sen = BACK.multiply(T(0, SEN_Z, -WALL))
+    enc = kn.multiply(RZ(KNOB_TURN))
     c.hardware(place('board', bp) + place('usb', bp) + place('camera', cam) + place('light', li) + place('radar', rd))
-    c.hardware(place('knob', kn.multiply(T(0, 0, -2.4))) + place('nut', kn))
-    c.hardware(place('key1', ROOF.multiply(T(*KEYS[0]))) + place('key2', ROOF.multiply(T(*KEYS[1]))))
-    c.hardware(place('sen', sen) + place('co', BACK.multiply(T(0, CO_Z, -WALL - 0.3 - CO_PROBE))))
-    c.hardware(place('battery', _frame_x(-HI + 0.2, 50, 65)))
+    c.hardware(place('knob', enc.multiply(T(0, 0, -2.4))) + place('nut', enc))
+    c.hardware(place('key1', DECK.multiply(T(*KEYS[0]))) + place('key2', DECK.multiply(T(*KEYS[1]))))
+    c.hardware(place('sen', sen) + place('co', BACK.multiply(T(0, CO_Z, -T_P - 0.3 - CO_PROBE))))
     tip = lambda y: tuple(bp.multVec(V(0, y, -4.8)))
     x, y, z = tip(-53)
-    c.hardware([('USB_cable', cable([tip(-45.4), (x, y, z), (0, y + 5, 8.5), (0, y + 12, 4.6), (0, D + 18, 4.6)]), (0.12, 0.12, 0.13))])
+    c.hardware([('USB_cable', cable([tip(-45.4), (x, y, z), (0, -16, 9.5), (0, -8, 8.2), (0, 70, 8.2)]), (0.12, 0.12, 0.13))])
     k = lambda p, v: tuple(p.multVec(V(*v)))
     d = (1, 0, 0)
     fx, ln = ribbon([(k(bp, (0, -15.6, -4.6)), d, 12), (k(bp, (0, -18.0, -6.5)), d, 12), (k(bp, (0, -17.0, -10.2)), d, 12),
@@ -195,15 +363,10 @@ def make():
     up = App.Placement(V(), App.Rotation(V(1, 0, 0), 180))
     c.screws(10, [bp.multiply(T(x, y, -9.61)).multiply(up) for x, y in FRAME_SCREWS], 'frame')
     c.screws(8, [cam.multiply(T(s * 8, 0, -12.4)).multiply(up) for s in (-1, 1)], 'camera')
-    c.screws(10, [T(x, y, ROOF_Z) for x, y in ROOF_SCREWS], 'roof')
-    c.screws(10, [T(x, y, Z0 - 4.6).multiply(up) for x, y in BASE_SCREWS], 'base')
-    c.anchor = dict(bp=bp, cam=cam, sen=sen, base=[(-6, D + 6)], width=W + 14)
-    c.print_rot = {'Tower_Body': App.Rotation(), 'Front_Panel': ('face', FACE), 'Roof': App.Rotation(V(1, 0, 0), 180), 'Plinth': App.Rotation(V(1, 0, 0), 180),
-                   'Board_Frame': ('back', bp), 'Camera_Bar': ('back', cam), 'Crown_Knob': ('up', kn)}
+    c.screws(10, [p.multiply(T(0, 0, -3)).multiply(up) for p in cl], 'sen')
+    c.screws(10, [T(x, y, Z_DECK) for x, y in FRONT_SCREWS + BODY_SCREWS + [REAR_SCREW]], 'crown')
+    c.screws(10, [T(x, y, 0).multiply(up) for x, y in BASE_SCREWS], 'foot')
+    c.anchor = dict(bp=bp, cam=cam, sen=sen, base=[(-42.5, 27.5)], width=85)
+    c.print_rot = {'Tower_Body': App.Rotation(), 'Petal_Face': ('face', FACE), 'Rear_Panel': ('face', BACK), 'Crown': App.Rotation(),
+                   'Foot': App.Rotation(), 'Board_Frame': ('back', bp), 'Camera_Bar': ('back', cam), 'SEN69C_Clamp': ('back', sen), 'Twist_Knob': ('up', kn)}
     return c
-
-
-def _frame_x(x, y, z):
-    """Panel frame on the inside of the left wall."""
-    m = App.Matrix(0, 0, -1, x, 0, 1, 0, y, 1, 0, 0, z, 0, 0, 0, 1)
-    return App.Placement(m).multiply(RZ(90))

@@ -180,6 +180,25 @@ def slide_in(case, moving, direction, distance, steps, ignore=()):
     return out
 
 
+def swing_in(case, moving, pivot, angles, ignore=()):
+    """Tilt a hooked panel out around the x axis through pivot (y, z), in degrees, and look for collisions."""
+    hit = lambda n: any(n.startswith(m) for m in moving)
+    alls = flat(case) + [(n, s) for n, s, _ in case.hw]
+    mov = [(n, s) for n, s in alls if hit(n)]
+    fix = [(n, s) for n, s in alls if not hit(n) and not any(n.startswith(m) for m in ignore)]
+    out = []
+    for a in angles:
+        pl = App.Placement(V(), App.Rotation(V(1, 0, 0), a), V(0, *pivot))
+        for n, s in mov:
+            t = L.moved(s, pl)
+            for m, f in fix:
+                if t.BoundBox.intersect(f.BoundBox):
+                    v = overlap(t, f)
+                    if v > 0.05:
+                        out.append((a, n, m, round(v, 2)))
+    return out
+
+
 def non_touch_board(case):
     """Same check with the board 1.5 mm further forward: the plain 35 x 48 glass version."""
     n = case.anchor['bp'].Rotation.multVec(V(0, 0, 1.5))

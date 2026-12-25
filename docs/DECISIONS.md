@@ -17,3 +17,4 @@ Collected on 2026-12-24 from the approved plan and the changelog. New rows go at
 | D-11 | 2026-10-29 | Live view dropped, still photos kept at best quality. | Keep it simple |
 | D-12 | 2026-12-24 | The XIAO build is removed from the current files and kept only in the Git tag `pre-cleanup-2026-12-24`. | It is not used |
 | D-13 | 2026-12-25 | Three optional cases (Arcade, Radio, Tower) are added beside the Pebble, which stays the main case. | Umang asked for more designs for the same hardware |
+| D-14 | 2026-12-25 | The Arcade and Tower cases are replaced by new curved designs. The Radio stays as it is. | Umang liked the Radio, but found the Arcade too boxy and the Tower too heavy |

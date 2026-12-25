@@ -2,6 +2,12 @@
 
 > **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/homeassistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
 
+## 2026-12-25 — new Arcade and Tower cases
+- Arcade: new design with an S-curve in side view, a dark ribbon that carries the controls, and soft rounded cheeks.
+- Tower: new design, a slim column with a narrow waist, twisted ribs and a petal-shaped face.
+- Radio: design and print files unchanged. All three cases have new pictures.
+- Both were checked in CAD (fit, assembly, overhangs) and sliced without supports. Not printed or fitted yet. The old versions are in Git history.
+
 ## 2026-12-25 — project number removed
 - Removed the project number from titles, texts and file names. The case files are now `Pebble_Case.FCStd`, `Arcade_Case.FCStd`, `Radio_Case.FCStd` and `Tower_Case.FCStd`; the shapes are unchanged.
 - Firmware source: the manufacturer shown in Home Assistant is now "DIY". It compiles, but it is not installed. The device shows the old text until the next update.

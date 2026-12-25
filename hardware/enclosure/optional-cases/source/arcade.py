@@ -1,221 +1,319 @@
-"""Optional case 1: ARCADE. A desk-size arcade cabinet.
+"""Optional case: ARCADE. Screen above, controls below, drawn as one flowing S-curve.
 
-x = right, y = to the back, z = up. The body is an open box printed on its back; the control deck, screen
-panel and marquee are separate panels printed face down and screwed in through the side walls.
+A dark ribbon starts under the nose, runs over the control deck, sweeps up and becomes the screen. Two curved cheeks carry it.
+World: x = right, y = to the back, z = up. Panel frame FACE: origin at the lower edge of the screen panel, Y up along it.
+The body prints lying on its back, the ribbon standing on its side, everything else flat. No supports.
 """
 from caselib import *
-
-W = 96.0            # outside width
-SW = 3.0            # side walls
-WALL = 2.8          # floor, roof, back
-T_P = 2.4           # panels
-D = 112.0           # depth
-HI = W / 2 - SW     # inside half width = 45
-GAP = 0.25          # panel to side wall
-PX = HI - GAP
-
-DECK_ANGLE, DECK_LEN = 12.0, 48.0
-SCREEN_LEAN, SCREEN_LEN = 15.0, 79.0
-MARQ_LEAN, MARQ_LEN = 8.0, 35.5
-MARQ_FWD = 9.0      # marquee sticks out in front of the screen
+from caselib import _frame
 
 rad = math.radians
-B = (0.0, 20.0)                                                                             # top of the kick plate
-C = (B[0] + DECK_LEN * math.cos(rad(DECK_ANGLE)), B[1] + DECK_LEN * math.sin(rad(DECK_ANGLE)))      # deck / screen
-E = (C[0] + SCREEN_LEN * math.sin(rad(SCREEN_LEAN)), C[1] + SCREEN_LEN * math.cos(rad(SCREEN_LEAN)))  # screen top
-M1 = (E[0] - MARQ_FWD, E[1] + 0.4)
-M2 = (M1[0] + MARQ_LEN * math.sin(rad(MARQ_LEAN)), M1[1] + MARQ_LEN * math.cos(rad(MARQ_LEAN)))
-ROOF_BACK = M2[1] - 9.0
+LEAN, SLOPE = 14.0, 10.0            # screen leans back, deck slopes to the user
+FACE = front_panel(0, 40, LEAN)
+T_P = 2.4                           # ribbon, screen panel, cover
+R_COVE, R_NOSE = 16.0, 10.7
+HW, V_TOP, R_TOP = 42.0, 96.0, 14.0  # screen panel: half width, height, top corners
+SEAT, LEDGE_D, LEDGE_X = T_P + 0.15, 5.2, HW - 2.2
+T_B = 43.6                          # body depth; the cover comes behind it
+LIP_Y = -31.0                       # end of the ribbon under the nose
 
-DECK = front_panel(B[0], B[1], 90 - DECK_ANGLE)
-SCREEN = front_panel(C[0], C[1], SCREEN_LEAN)
-MARQ = front_panel(M1[0], M1[1], MARQ_LEAN)
-BACK = rear_panel(D, 0)
+BOARD = (0.0, 41.0)
+CAM, LIGHT, RADAR = (0.0, 79.5), (-28.5, 79.5), (28.5, 77.0)
+FACE_SCREWS = [(-35.5, 13.0), (35.5, 13.0)]
+SEN, CO = (0.0, 2.5), (0.0, 80.5)
+COVER_SCREWS = [(s * x, v) for s in (-1, 1) for x, v in ((48.5, -22.0), (48.5, 30.0), (47.5, 77.0))]
+LIP_SCREWS = [(-36.0, -37.0), (36.0, -37.0)]
+KNOB, KEYS = (-24.0, 0.0), [(6.5, 0.0), (27.5, 0.0)]         # on the deck
+KNOB_TURN = -90.0                                             # encoder header points to the right
 
-S_BOARD = 41.0                          # board origin along the screen panel
-CAM = (-32.8, S_BOARD + 13)
-LIGHT = (32.0, S_BOARD + 13)
-RADAR = (26.0, 16.6)
-KNOB = (-25.0, 24.0)
-KEYS = [(6.0, 24.0), (26.0, 24.0)]
-SEN_Z, CO_X, CO_Z = 30.5, 21.0, 78.0
-CO_FRONT = -(WALL + 0.3 + CO_PROBE)     # probe ends just inside the wall, so the board can slide down its rails
-
-
-def side_outline():
-    """Side walls stand 3 mm proud of the panels, like real cabinet sides."""
-    k = offset_line((0, 0), B, 3)
-    d = offset_line(B, C, 3)
-    s = offset_line(C, E, 3)
-    m = offset_line(M1, M2, 3)
-    r = offset_line(M2, (D, ROOF_BACK), 0)
-    p1 = cross_pt(k, d); p2 = cross_pt(d, s)
-    soffit = ((0, M1[1] - 3), (1, 0))
-    p3 = cross_pt(s, soffit); p4 = cross_pt(m, soffit); p5 = cross_pt(m, r)
-    return [(p1[0], 0), p1, p2, p3, p4, p5, (D, ROOF_BACK), (D, 0)]
+s14, c14, s10, c10 = math.sin(rad(LEAN)), math.cos(rad(LEAN)), math.sin(rad(SLOPE)), math.cos(rad(SLOPE))
 
 
-def blocks(pts, t=T_P, size=8.0, depth=10.0):
-    """Screw blocks on both ends of a panel. pts = Y positions. Screws come through the side walls."""
-    adds, cuts = [], []
-    for y in pts:
-        for s in (-1, 1):
-            adds.append(box(s * (PX - 7.5), s * PX, y - size / 2, y + size / 2, -t + 0.3, -depth))
-            cuts.append(Part.makeCylinder(PILOT / 2, 7.0, V(s * (PX + 0.01), y, -6.4), V(-s, 0, 0)))
-    return adds, cuts
+def P(v, z=0.0):
+    """Side view: point of the FACE frame (Y = v, Z = z) as world (y, z)."""
+    q = FACE.multVec(V(0, v, z))
+    return q.y, q.z
 
 
-DECK_B, SCREEN_B, MARQ_B = [9.0, 41.0], [8.0, 71.0], [8.0, 26.0]
-MARQ_H = MARQ_LEN - WALL / math.cos(rad(MARQ_LEAN)) - 0.7       # marquee tucks in under the roof
+# ---------------------------------------------------------------- the ribbon line: screen, cove, deck, nose, lip
+_t = R_COVE * math.tan(rad(90 - LEAN - SLOPE) / 2)
+CORNER = P(-_t)                                               # where screen line and deck line would meet
 
 
-def deck():
-    t = T_P
-    a = rad(DECK_ANGLE)
-    # panel frame of the deck: Y up the slope, Z out. The kick plate hangs from the front edge (Y = 0), vertical in the case.
-    base = box(-PX, PX, 0, DECK_LEN - 0.4, -t, 0)
-    # kick plate, given in world (y, z) and turned into the panel frame
-    kick = prism_x([(0, 3.0), (0, B[1]), (t, B[1]), (t, 3.0)], -PX, PX)
-    corner = prism_x([(0, B[1] - 3), (0, B[1]), (6, B[1] + 6 * math.tan(a)), (6, B[1] + 6 * math.tan(a) - t), (t, B[1] - 3)], -PX, PX)
-    kick = moved(kick.fuse(corner), DECK.inverse())
-    adds, cuts = blocks(DECK_B)
-    # coin door: two grooves and two coin slots, just for the look
-    door = []
-    for s in (-1, 1):
-        door += [box(s * 3, s * 21, 5.4, 15.6, 0, 1).cut(box(s * 3.8, s * 20.2, 6.2, 14.8, -1, 2)),
-                 box(s * 11.4, s * 12.6, 7.8, 13.2, 0, 1)]
-    door = [moved(s.translated(V(0, 0, -0.6)), front_panel(0, 0, 0)) for s in door]
-    cuts += [moved(s, DECK.inverse()) for s in door]
-    for x, y in KEYS:
-        cuts += mv(key_cut(t), T(x, y))
-    cuts += mv(knob_cut(t), T(*KNOB))
-    return build(base, [kick] + adds, cuts)
+def deck_z(y, d=0.0):
+    return CORNER[1] + (y - CORNER[0]) * s10 / c10 - d / c10
 
 
-def screen():
-    base = box(-PX, PX, 0.3, SCREEN_LEN - 0.3, -T_P, 0)
-    adds, cuts = blocks(SCREEN_B)
-    for (a, c), p in ((board_mount(T_P), T(0, S_BOARD)), (camera_mount(T_P), T(*CAM)), (light_mount(T_P, rails=True), T(*LIGHT))):
-        adds += mv(a, p); cuts += mv(c, p)
-    return build(base, adds, cuts)
+NOSE = (CORNER[0] + (R_NOSE * (1 + 1 / c10) - CORNER[1]) * c10 / s10, R_NOSE)      # centre of the nose arc
+DECK_LEN = math.hypot(NOSE[0] - CORNER[0], deck_z(NOSE[0]) - CORNER[1])
+_u = DECK_LEN / 2 + 5.0
+DECK = _frame(V(0, CORNER[0] - _u * c10, CORNER[1] - _u * s10), V(1, 0, 0), V(0, c10, s10), V(0, -s10, c10))
 
 
-def marquee():
-    base = box(-PX, PX, 0, MARQ_H, -T_P, 0)
-    # soffit: closes the step between marquee and screen, horizontal in the case
-    y_end = E[0] + 6.0
-    soffit = moved(prism_x([(M1[0], M1[1]), (y_end, M1[1]), (y_end, M1[1] + T_P), (M1[0], M1[1] + T_P)], -PX, PX), MARQ.inverse())
-    soffit = soffit.common(box(-60, 60, -20, 60, -60, 0))
-    adds, cuts = blocks(MARQ_B)
-    a, c = radar_mount(T_P, rails=True)
-    adds += mv(a, T(*RADAR)); cuts += mv(c, T(*RADAR))
-    cuts += mv(text('OFFICE AIR', 9.0), T(-13.5, 18.2))
-    for y in (9.2, 10.8):
-        cuts.append(box(-39.5, 12.5, y - 0.4, y + 0.4, -0.6, 0.1))
-    return build(base, [soffit] + adds, cuts)
+def line(d, top=0.0, lip=LIP_Y):
+    """Edges of the ribbon line moved d into the case, from the screen (Y = top) to the end of the lip. x = 0."""
+    q = lambda y, z: V(0, y, z)
+    cc = P(0, R_COVE)                                         # centre of the cove, in the air
+    r = R_COVE + d
+    a0 = q(cc[0] + r * c14, cc[1] - r * s14)
+    a1 = q(cc[0] + r * s10, cc[1] - r * c10)
+    b = rad(-90 + 0.5 * (-LEAN + SLOPE) + 0.5 * (90 - 0))      # any point between the two ends
+    am = V(0, (a0.y + a1.y) / 2 - cc[0], (a0.z + a1.z) / 2 - cc[1]); am.normalize(); am = q(cc[0], cc[1]) + am * r
+    n, k = R_NOSE - d, NOSE
+    n0, nm, n1 = q(k[0] - n * s10, k[1] + n * c10), q(k[0] - n, k[1]), q(k[0], k[1] - n)
+    e = []
+    top_pt = q(*P(top, -d))
+    if (top_pt - a0).Length > 1e-6:
+        e.append(Part.makeLine(top_pt, a0))
+    e += [Part.Arc(a0, am, a1).toShape(), Part.makeLine(a1, n0), Part.Arc(n0, nm, n1).toShape(), Part.makeLine(n1, q(lip, d))]
+    return e, top_pt, q(lip, d)
+
+
+def band(d0, d1, half, top=0.0, lip=LIP_Y):
+    """Ribbon between two depths, |x| < half."""
+    e0, a0, b0 = line(d0, top, lip)
+    e1, a1, b1 = line(d1, top, lip)
+    w = Part.Wire(Part.__sortEdges__(e0 + e1 + [Part.makeLine(a0, a1), Part.makeLine(b0, b1)]))
+    s = Part.Face(w).extrude(V(2 * half, 0, 0))
+    s.translate(V(-half, 0, 0))
+    return s if s.Volume > 0 else s.reversed()
+
+
+# ---------------------------------------------------------------- body
+SIDE = [(58.5, -75.0), (54.6, -12.0), (56.2, 35.0), (56.6, 62.0), (53.8, 82.0), (46.0, 96.2), (33.0, 103.2), (17.0, 105.8), (0.0, 106.4)]     # half width along FACE Y
+
+
+def silhouette(inset, z0, z1):
+    """Front view of the body, extruded along the screen normal (so these walls stand straight up in the print)."""
+    pts = [V(max(x - inset, 0), v - (inset if v > 100 else inset * 0.6 if v > 85 else 0), 0) for x, v in SIDE]
+    r = Part.BSplineCurve()
+    r.interpolate(pts + [V(-p.x, p.y, 0) for p in reversed(pts[:-1])])
+    w = Part.Wire([r.toShape(), Part.makeLine(V(-pts[0].x, pts[0].y, 0), pts[0])])
+    s = Part.Face(w).extrude(V(0, 0, z1 - z0))
+    s.translate(V(0, 0, z0))
+    s = moved(s, FACE)
+    return s if s.Volume > 0 else s.reversed()
+
+
+def outside():
+    """Side profile x silhouette, with large rounded edges on everything you can touch from the front."""
+    e, top, lip = line(0.0, V_TOP + 1.0, LIP_Y)
+    q = lambda v, z: V(0, *P(v, z))
+    crest = Part.BezierCurve()
+    crest.setPoles([top, q(V_TOP + 26, 0), q(111.0, -27.0), q(101.5, -T_B)])
+    zf = (0 - P(0, -T_B)[1]) / c14
+    heel = q(zf, -T_B)
+    w = Part.Wire(Part.__sortEdges__(e + [crest.toShape(), Part.makeLine(q(101.5, -T_B), heel), Part.makeLine(heel, lip)]))
+    s = Part.Face(w).extrude(V(160, 0, 0))
+    s.translate(V(-80, 0, 0))
+    s = s if s.Volume > 0 else s.reversed()
+    s = s.common(silhouette(0, -80, 90))
+    s = s.Solids[0]
+    inv = FACE.inverse()
+    edges = []
+    for x in s.Edges:                                         # all but the floor, the back and the smooth joints of the side profile
+        pts = x.discretize(9)
+        across = min(p.x for p in pts) < -1 < 1 < max(p.x for p in pts) and x.Curve.TypeId.endswith('Line')
+        if max(p.z for p in pts) > 0.05 and max(inv.multVec(p).z for p in pts) > -T_B + 0.05 and not across:
+            edges.append(x)
+    return s, edges
+
+
+R_SOFT = 9.5
+_OUT = {}
+
+
+def blank():
+    if 's' not in _OUT:
+        s, edges = outside()
+        _OUT['s'] = s.makeFillet(R_SOFT, edges).Solids[0]
+    return _OUT['s']
 
 
 def body():
-    o = side_outline()
-    outer = prism_x(o, -W / 2, W / 2)
-    # inside: everything in front of the panels is cut away between the side walls
-    z_roof = lambda y: M2[1] + (ROOF_BACK - M2[1]) * (y - M2[0]) / (D - M2[0])
-    ys = M2[0] - 0.5
-    y0 = -20
-    inner = prism_x([(T_P + 0.3, WALL), (D - WALL, WALL), (D - WALL, z_roof(D - WALL) - WALL),
-                     (ys, z_roof(ys) - WALL), (ys - 1, z_roof(ys) - WALL), (y0, z_roof(ys) - WALL), (y0, 2.6), (T_P + 0.3, 2.6)], -HI, HI)
-    front = prism_x([(y0, -1), (y0, 60), (T_P + 0.3, 60), (T_P + 0.3, -1)], -HI, HI)
+    q = lambda v, z: P(v, z)
+    front, back = -LEDGE_D, -T_B - 1
+    sec = lambda x, t: Part.makePolygon([V(x, *q(v, z)) for v, z in
+                                         [(-45, front - t), (V_TOP - 2.2, front - t), (101.5, front - t - (101.5 - V_TOP + 2.2)), (101.0, -30.5),
+                                          (98.2, back), (-45, back), (-45, front - t)]])
+    mid = Part.Face(sec(-LEDGE_X, 0)).extrude(V(2 * LEDGE_X, 0, 0))
+    room = [mid] + [loft([sec(s * LEDGE_X, 0), sec(s * 56.0, 56.0 - LEDGE_X)]) for s in (-1, 1)]
+    room = union([r if r.Volume > 0 else r.reversed() for r in room]).common(box(-80, 80, LIP_Y + 3, 200, 2.6, 300))
+    # under the deck: pointed towards the nose (45 degrees to the print direction), ramp instead of a step in the floor
+    y1 = NOSE[0] + 3.0
+    zt, a1, a2 = deck_z(y1, LEDGE_D), rad(45 - LEAN), rad(45 + LEAN)
+    k = (zt - LEDGE_D) / (math.sin(a1) + math.sin(a2) * math.cos(a1) / math.cos(a2))
+    under = [(12, LEDGE_D), (12, deck_z(12, LEDGE_D)), (y1, zt), (y1 - k * math.cos(a1), zt - k * math.sin(a1)), (y1, LEDGE_D)]
+    ramp = [(14, 2.6), (14, LEDGE_D + 0.1), (-8.0, LEDGE_D + 0.1), (-4.0, 2.6)]
+    y2 = NOSE[0] + 15
+    cove = [P(1, -5.0), P(1, -16.0), P(-20, -16.0), (y2, LEDGE_D + 5), (y2, deck_z(y2, 5.0))]
+    room = union([room, prism_x(under, -70, 70), prism_x(ramp, -70, 70), prism_x(cove, -LEDGE_X, LEDGE_X)]).common(silhouette(2.8, -80, 90))
+    s = blank().cut(room)
     adds, cuts = [], []
-    a, c = sen_mount(WALL)
-    p = BACK.multiply(T(0, SEN_Z))
-    adds += mv(a, p); cuts += mv(c, p)
-    a, c = co_mount(WALL, CO_FRONT)
-    p = BACK.multiply(T(-CO_X, CO_Z))
-    adds += mv(a, p); cuts += mv(c, p)
-    cuts.append(moved(rbox(-9, 9, 3.4, 13.4, -WALL - 1, 1, 3.0), BACK))                          # USB cable
-    for i in range(9):                                                                           # warm air out at the top
-        x = -36 + i * 9.0
-        cuts.append(moved(rbox(x - 1.5, x + 1.5, 108, 121, -WALL - 1, 1, 1.45), BACK))
-    for i in range(4):
-        x = 12 + i * 7.0
-        cuts.append(moved(rbox(x - 1.5, x + 1.5, 62, 96, -WALL - 1, 1, 1.45), BACK))
-    # screws through the side walls, with countersinks
-    for P, pts in ((DECK, DECK_B), (SCREEN, SCREEN_B), (MARQ, MARQ_B)):
-        for y in pts:
-            for s in (-1, 1):
-                c0 = P.multVec(V(s * W / 2, y, -6.4))
-                n = V(-s, 0, 0)
-                cuts += [Part.makeCylinder(CLEAR / 2, SW + 1, c0 - n * 0.5, n), Part.makeCone(CSK_D / 2, CLEAR / 2, 1.7, c0 + n * 0.2, n),
-                         Part.makeCylinder(CSK_D / 2, 1.2, c0 - n * 1.0, n)]
-    # side art: three diagonal stripes, 0.6 mm deep
-    for s in (-1, 1):
-        for i in range(3):
-            y = 62 + i * 9
-            st = prism_x([(y, -1), (y + 5, -1), (y + 5 + 34, 96), (y + 34, 96)], s * W / 2 - 0.6, s * W / 2 + 0.6)
-            st = st.common(prism_x([(20, 8), (D - 6, 8), (D - 6, 92), (20, 92)], -W, W))
-            cuts.append(st)
-    blank = outer.cut([inner, front]).removeSplitter()
-    return build(blank, adds, cuts)
+    # opening for ribbon and screen panel
+    hole = band(-0.5, LEDGE_D + 0.2, LEDGE_X, top=2.0).common(box(-60, 60, -100, 60, LEDGE_D, 200))
+    seat = band(-1.0, SEAT, HW + 0.2, top=2.0, lip=LIP_Y + 0.4)
+    nose = box(-LEDGE_X, LEDGE_X, -75, NOSE[0] + 16, LEDGE_D, 60)              # free way for the controls when the ribbon slides in
+    cuts += [hole, seat, nose, moved(panel_shape(-0.2, 1.0, -SEAT), FACE), moved(panel_shape(2.2, 1.0, -LEDGE_D - 0.3, bottom=-3), FACE)]
+    # 45 degree fill under the round corners of the ledge
+    r = R_TOP - 2.2
+    s0 = LEDGE_X + V_TOP - 2.2 - 2 * r * (1 - math.sqrt(0.5))
+    for k in (-1, 1):
+        tri = []
+        for t in (0.0, 14.0):
+            cx, cv, q0 = LEDGE_X + t + 2, V_TOP - 2.2 + t + 2, s0 + t * math.sqrt(2)
+            tri.append(Part.makePolygon([FACE.multVec(V(k * x, v, front - t)) for x, v in ((q0 - cv, cv), (cx, cv), (cx, q0 - cx), (q0 - cv, cv))]))
+        adds.append(loft(tri).common(silhouette(1.4, -80, 90)).common(blank()))
+    # tabs for the screws of the screen panel, 45 degree gussets for printing
+    trim = silhouette(1.4, -80, 90)
+    for x, v in FACE_SCREWS:
+        k = 1 if x > 0 else -1
+        z0 = -9.7
+        pts = [(k * 31.0, z0), (k * 58.0, z0), (k * 58.0, z0 - 30.0), (k * 31.0, z0 - 3.0)]
+        t = moved(prism_y(pts, v - 5.0, v + 5.0), FACE).common(trim)
+        adds.append(t)
+        cuts += mv([cyl(x, v, CLEAR / 2, 0, z0 - 4), cyl(x, v, 3.4, z0 - 2.8, -T_B - 1), cone(x, v, z0 - 2.81, CSK_D / 2, z0 - 1.1, CLEAR / 2)], FACE)
+    for x, v in COVER_SCREWS:
+        k = 1 if x > 0 else -1
+        post = cyl(x, v, 3.8, -T_B, -T_B + 13).fuse(box(x, x + k * 9, v - 3.8, v + 3.8, -T_B, -T_B + 13))
+        adds.append(moved(post, FACE).common(trim).common(box(-80, 80, -80, 200, 1.0, 300)))
+        cuts.append(moved(cyl(x, v, PILOT / 2, -T_B - 1, -T_B + 11), FACE))
+    for x, y in LIP_SCREWS:                                   # posts in the floor for the ribbon lip
+        g = prism_x([(y - 4, 3.0), (y - 4, 11.6), (y + 4, 11.6), (y + 12.6, 3.0)], x - 4, x + 4)
+        adds.append(g.common(silhouette(1.4, -80, 90)))
+        cuts.append(cyl(x, y, PILOT / 2, 0, 10.4))
+    return build(s, adds, cuts)
 
 
-def ball_knob():
-    """Ball-top knob: turns the page, looks like a joystick. Drawn on the shaft axis, Z = 0 at the deck face."""
-    z0, r = 3.2, 13.0
-    c = z0 + r * 0.72
-    s = Part.makeSphere(r, V(0, 0, c)).common(box(-20, 20, -20, 20, z0, 60))
-    s = s.fuse(cyl(0, 0, r * 0.69, z0, z0 + 2))
-    grip = [cyl((r + 1.6) * math.cos(rad(i * 30)), (r + 1.6) * math.sin(rad(i * 30)), 2.2, z0 - 1, 40) for i in range(12)]
-    top = 20 - T_P + 0.3
-    return build(s, (), grip + [d_bore(z0, top)])
+# ---------------------------------------------------------------- screen panel
+def panel_shape(inset, z1, z0, bottom=0.0):
+    """Arch-topped panel in the FACE frame. inset < 0 = larger."""
+    r, w, t = R_TOP - inset, HW - inset, V_TOP - inset
+    s = rbox(-w, w, bottom - 40, t, z0, z1, r)
+    return s.common(box(-90, 90, bottom, 200, -90, 90))
+
+
+def screen():
+    b = panel_shape(0.0, 0, -T_P, bottom=0.15)
+    adds, cuts = [], []
+    for (a, c), p in ((board_mount(T_P), T(*BOARD)), (camera_mount(T_P), T(*CAM)), (light_mount(T_P, rails=True), T(*LIGHT)),
+                      (radar_mount(T_P, rails=True), T(*RADAR))):
+        adds += mv(a, p); cuts += mv(c, p)
+    r = 9.0
+    y = LIGHT[1]
+    cuts.append(rbox(-28.5 - r, 28.5 + r, y - r, y + r, -0.4, 1, r - 0.01).cut(rbox(-28.5 - r + 0.8, 28.5 + r - 0.8, y - r + 0.8, y + r - 0.8, -1, 2, r - 0.81)))
+    for x, v in FACE_SCREWS:
+        adds.append(cyl(x, v, 3.6, -T_P + 0.3, -9.5))
+        cuts.append(cyl(x, v, PILOT / 2, -1.2, -10))
+    keep = panel_shape(2.6, 0, -60, bottom=0.15).fuse(panel_shape(0, 0, -T_P, bottom=0.15))
+    adds = [a.common(keep) for a in adds]
+    y = V_TOP - 2.2
+    z0, z1 = -T_P + 0.3, -(LEDGE_D + 0.3)
+    for x in (-13.0, 13.0):                                   # hooks behind the top edge, 45 degree underside
+        pts = [(y - 5.5, z0), (y - 1.2, z0), (y - 1.2, z1), (y + 1.4, z1 - 2.6), (y + 1.4, z1 - 3.4), (y - 5.5, z1 - 3.4)]
+        adds.append(prism_x(pts, x - 3.5, x + 3.5))
+    return build(b, adds, cuts)
+
+
+# ---------------------------------------------------------------- ribbon
+def ribbon_part():
+    s = band(0.0, T_P, HW, top=0.0)
+    adds, cuts = [], []
+    for k in (-1, 1):                                         # tongues behind the screen panel: the panel locks the ribbon
+        pts = [P(v, -d) for v, d in ((-8, 2.2), (-5, SEAT + 2.2), (5, SEAT + 2.2), (5, SEAT + 0.05), (-0.1, SEAT + 0.05), (-0.1, 1.5), (-8, 1.5))]
+        t = prism_x(pts, *sorted((k * 19.0, k * 39.5)))
+        for poly, make_ in (([(20, -9), (20, -4), (29, 5.1), (30.5, 5.1), (39.5, -4), (39.5, -9)], prism_z), ([(20, 1), (20, -1.5), (23.6, -5.1), (35.9, -5.1), (39.5, -1.5), (39.5, 1)], prism_y)):
+            t = t.common(moved(make_([(k * x, q) for x, q in poly], *((-9, 9) if make_ is prism_z else (-20, 20))), FACE))       # 45 degree ends for printing
+        adds.append(t)
+    for x, y in KEYS:
+        cuts += mv(key_cut(T_P), DECK.multiply(T(x, y)))
+    cuts += mv(knob_cut(T_P), DECK.multiply(T(*KNOB)))
+    for x, y in LIP_SCREWS:
+        cuts += csk_cut(x, y, 0, 6, up=False)
+    return build(s, adds, cuts)
+
+
+def cover():
+    n = FACE.Rotation.multVec(V(0, 0, 1))
+    cut_plane = moved(Part.makePlane(300, 400, V(-150, -200, -T_B + 0.02)), FACE)
+    f = cut_plane.common(blank()).Faces[0]
+    s = f.extrude(n * -T_P)
+    s.translate(n * -0.02)
+    s = moved(s, FACE.inverse())
+    s = s if s.Volume > 0 else s.reversed()
+    out = [e for e in s.Edges if e.BoundBox.ZMax < -T_B - T_P + 0.05]
+    s = s.makeChamfer(1.4, out)
+    s = moved(s, FACE).common(box(-80, 80, -80, 200, 0.0, 300))
+    s = moved(s, FACE.inverse())
+    adds, cuts = [], []
+    fr = BACK.inverse()                                       # work in the BACK frame
+    s = moved(moved(s, FACE), fr)
+    a, c = sen_mount(T_P)
+    adds += mv(a, T(*SEN)); cuts += mv(c, T(*SEN))
+    a, c = co_mount(T_P, -(T_P + 0.3 + CO_PROBE))
+    adds += mv(a, T(*CO)); cuts += mv(c, T(*CO))
+    for x, v in COVER_SCREWS:
+        cuts += csk_cut(x, v, 0, 4)
+    for k in (-1, 1):                                         # warm air out, on both sides of the CO sensor
+        for i in range(4):
+            x = k * (24.5 + i * 4.6)
+            cuts.append(rbox(x - 1.4, x + 1.4, 44.0 + i * 2, 64.0 - i * 2, -T_P - 1, 1, 1.35))
+    cuts.append(box(-7.0, 7.0, -60, -22.0, -T_P - 1, 1).fuse(cyl(0, -22.0, 7.0, -T_P - 1, 1)))      # arch for the USB cable
+    return build(s, adds, cuts)
+
+
+BACK = FACE.multiply(App.Placement(V(0, 0, -T_B - T_P), App.Rotation(V(0, 1, 0), 180)))     # rear panel frame, X points to -x
+
+
+def knob():
+    """Soft dome with a finger dish. Z = 0 at the deck."""
+    pts = [V(13.2, 0, 0.8), V(12.7, 0, 6.0), V(12.2, 0, 12.0), V(11.5, 0, 17.0), V(8.8, 0, 19.9)]
+    b = Part.BSplineCurve(); b.interpolate(pts)
+    top = Part.BSplineCurve(); top.interpolate([pts[-1], V(6.6, 0, 20.1), V(3.4, 0, 19.35), V(0, 0, 19.0)])
+    w = Part.Wire([b.toShape(), top.toShape(), Part.makeLine(V(0, 0, 19.0), V(0, 0, 0.8)), Part.makeLine(V(0, 0, 0.8), pts[0])])
+    s = Part.Face(w).revolve(V(), V(0, 0, 1), 360)
+    s = s if s.Volume > 0 else s.reversed()
+    return build(s, (), [cyl(0, 0, 7.6, 0, 3.0), cone(0, 0, 2.99, 7.6, 6.8, 3.8), d_bore(3.0, 17.6)])
 
 
 def make():
     c = Case('Arcade_Case', 'Arcade Case')
-    dark, cream, orange = (0.13, 0.15, 0.2), (0.93, 0.89, 0.8), (0.9, 0.36, 0.14)
-    c.part('Body', body(), dark, 'back down')
-    c.part('Control_Deck', moved(deck(), DECK), cream, 'face down')
-    c.part('Screen_Panel', moved(screen(), SCREEN), dark, 'face down')
-    c.part('Marquee', moved(marquee(), MARQ), orange, 'face down')
-    bp = SCREEN.multiply(T(0, S_BOARD, BOARD_Z))
-    c.part('Board_Frame', moved(board_frame(), bp), cream)
-    cam, li, rd = SCREEN.multiply(T(*CAM, CAM_Z)), SCREEN.multiply(T(*LIGHT, -(T_P + LIGHT_GAP))), MARQ.multiply(T(*RADAR, RADAR_Z))
-    c.part('Camera_Bar', moved(camera_bar(), cam.multiply(T(0, 0, -10))), cream)
-    sen = BACK.multiply(T(0, SEN_Z, -WALL))
+    sage, black, coral = (0.50, 0.66, 0.66), (0.07, 0.07, 0.08), (0.93, 0.45, 0.30)
+    c.part('Body', body(), sage)
+    c.part('Ribbon', ribbon_part(), black)
+    c.part('Screen_Panel', moved(screen(), FACE), black)
+    c.part('Back_Cover', moved(cover(), BACK), sage)
+    bp = FACE.multiply(T(*BOARD, BOARD_Z))
+    cam, li, rd = FACE.multiply(T(*CAM, CAM_Z)), FACE.multiply(T(*LIGHT, -(T_P + LIGHT_GAP))), FACE.multiply(T(*RADAR, RADAR_Z))
+    c.part('Board_Frame', moved(board_frame(), bp), black)
+    c.part('Camera_Bar', moved(camera_bar(), cam.multiply(T(0, 0, -10))), black)
+    sen = BACK.multiply(T(*SEN, -T_P))
     cl = [sen.multiply(T(33, 0, -SEN_BACK)), sen.multiply(T(-33, 0, -SEN_BACK)).multiply(RZ(180))]
-    c.part('SEN69C_Clamp', [moved(sen_cleat(), p) for p in cl], cream, qty=2)
+    c.part('SEN69C_Clamp', [moved(sen_cleat(), p) for p in cl], black, qty=2)
     kn = DECK.multiply(T(*KNOB))
-    c.part('Ball_Knob', moved(ball_knob(), kn), orange)
-
+    enc = kn.multiply(RZ(KNOB_TURN))
+    c.part('Dome_Knob', moved(knob(), enc), coral)
     c.hardware(place('board', bp) + place('usb', bp) + place('camera', cam) + place('light', li) + place('radar', rd))
-    c.hardware(place('knob', kn.multiply(T(0, 0, -T_P))) + place('nut', kn))
+    c.hardware(place('knob', enc.multiply(T(0, 0, -T_P))) + place('nut', enc))
     c.hardware(place('key1', DECK.multiply(T(*KEYS[0]))) + place('key2', DECK.multiply(T(*KEYS[1]))))
-    c.hardware(place('sen', sen) + place('co', BACK.multiply(T(-CO_X, CO_Z, CO_FRONT))))
-    c.hardware(place('battery', top_panel(76, WALL + 5.2, -31).multiply(RZ(0))))
-    plug = [tuple(bp.multVec(V(0, y, -4.8))) for y in (-45.4, -50)]
-    c.hardware([('USB_cable', cable(plug + [(0, 64, 10.5), (0, 70, 8.4), (0, D + 14, 8.4)]), (0.12, 0.12, 0.13))])
-    # camera flex: board connector -> fold -> diagonal behind the board -> camera
+    c.hardware(place('sen', sen) + place('co', BACK.multiply(T(*CO, -T_P - 0.3 - CO_PROBE))))
     k = lambda p, v: tuple(p.multVec(V(*v)))
-    dy = lambda p: tuple(p.Rotation.multVec(V(0, 1, 0)))
-    dx = lambda p: tuple(p.Rotation.multVec(V(1, 0, 0)))
-    fx, ln = ribbon([(k(bp, (0, -15.6, -4.6)), dx(bp), 12), (k(bp, (0, -18.0, -6.5)), dx(bp), 12), (k(bp, (0, -17.0, -10.4)), dx(bp), 12),
-                     (k(bp, (-3, -12, -12.4)), dy(bp), 11), (k(bp, (-22, -9, -13.2)), dy(bp), 9), (k(cam, (0, -14, -13.5)), dx(cam), 8),
-                     (k(cam, (0, -8.0, -9)), dx(cam), 8), (k(cam, (0, -4.4, -5.6)), dx(cam), 8)])
+    exit_ = k(BACK, (0, -23.5, 0))
+    c.hardware([('USB_cable', cable([k(bp, (0, -45.4, -4.8)), k(bp, (0, -55, -6.5)), k(BACK, (0, -23.0, -26)), (0, exit_[1], exit_[2]), (0, exit_[1] + 25, exit_[2] - 1.0)]),
+                 (0.12, 0.12, 0.13))])
+    d = (1, 0, 0)
+    fx, ln = ribbon([(k(bp, (0, -15.6, -4.6)), d, 12), (k(bp, (0, -18.0, -6.5)), d, 12), (k(bp, (0, -17.0, -10.2)), d, 12),
+                     (k(bp, (0, 14, -11.2)), d, 11), (k(bp, (0, 25, -11.2)), d, 8), (k(cam, (0, -7.0, -9)), d, 8), (k(cam, (0, -4.4, -5.6)), d, 8)])
     c.hardware([('OV5640_flex', fx, (0.85, 0.6, 0.2))])
     c.notes['flex_length'] = ln
-    fr = [bp.multiply(T(x, y, -9.61)).multiply(App.Placement(V(), App.Rotation(V(1, 0, 0), 180))) for x, y in FRAME_SCREWS]
-    c.screws(10, fr, 'frame')
     up = App.Placement(V(), App.Rotation(V(1, 0, 0), 180))
+    c.screws(10, [bp.multiply(T(x, y, -9.61)).multiply(up) for x, y in FRAME_SCREWS], 'frame')
     c.screws(8, [cam.multiply(T(s * 8, 0, -12.4)).multiply(up) for s in (-1, 1)], 'camera')
     c.screws(10, [p.multiply(T(0, 0, -3)).multiply(up) for p in cl], 'sen')
-    sd = []
-    for P, pts in ((DECK, DECK_B), (SCREEN, SCREEN_B), (MARQ, MARQ_B)):
-        for y in pts:
-            for s in (-1, 1):
-                o = P.multVec(V(s * W / 2, y, -6.4))
-                sd.append(App.Placement(o, App.Rotation(V(0, 0, 1), V(s, 0, 0))))
-    c.screws(8, sd, 'side')
-    c.anchor = dict(cam=cam, bp=bp, sen=sen, light=li, radar=rd, base=[(-3, D)], width=W)
-    c.print_rot = {'Body': App.Rotation(V(0, 1, 0), V(0, 0, -1)), 'Control_Deck': ('face', DECK), 'Screen_Panel': ('face', SCREEN),
-                   'Marquee': ('face', MARQ), 'Board_Frame': ('back', bp), 'Camera_Bar': ('back', cam),
-                   'SEN69C_Clamp': ('back', sen), 'Ball_Knob': ('up', kn)}
+    c.screws(10, [FACE.multiply(T(x, v, -12.5)).multiply(up) for x, v in FACE_SCREWS], 'screen')
+    c.screws(10, [BACK.multiply(T(x, v, 0)) for x, v in COVER_SCREWS], 'cover')
+    c.screws(10, [T(x, y, 0).multiply(up) for x, y in LIP_SCREWS], 'lip')
+    c.anchor = dict(bp=bp, cam=cam, sen=sen, base=[(NOSE[0], P(-30, -T_B)[0])], width=112)
+    c.print_rot = {'Body': ('back', FACE), 'Ribbon': App.Rotation(V(0, 1, 0), 90), 'Screen_Panel': ('face', FACE), 'Back_Cover': ('face', BACK),
+                   'Board_Frame': ('back', bp), 'Camera_Bar': ('back', cam), 'SEN69C_Clamp': ('back', sen), 'Dome_Knob': ('up', kn)}
     return c

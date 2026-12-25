@@ -6,7 +6,7 @@ Firmware **0.6.1-ws** was installed over the air and confirmed on 2026-10-30. Th
 
 The device itself has not been checked since 2026-10-30. The 2026-12-24 cleanup changed files only.
 
-Three optional cases (Arcade, Radio, Tower) were designed on 2026-12-25: [optional-cases](../hardware/enclosure/optional-cases/README.md). They are checked in CAD and sliced, but not printed.
+Three optional cases (Arcade, Radio, Tower) were designed on 2026-12-25: [optional-cases](../hardware/enclosure/optional-cases/README.md). The Arcade and Tower were redesigned the same day (D-14). All three are checked in CAD and sliced, but not printed.
 
 ## Next action
 Nothing is pending. Pick an open item when wanted. For a firmware change, follow [sop.md](sop.md) section 7.
