@@ -72,6 +72,12 @@ Tell the people who share the room before you use it.
 
 Wi-Fi details, the Home Assistant token and the webhook id live only in `config/secrets.local.json` (Git-ignored) and on the device. Never copy them into tracked files.
 
+## Licence
+
+[MIT](LICENSE) for the code, documents and case designs made for this project. Files from others keep their own terms:
+- `hardware/vendor/`: manufacturer datasheets, libraries and CAD ([sources](hardware/source-index.md)), and the manufacturer models inside the FreeCAD files.
+- The Inter font in the firmware: SIL Open Font License ([text](src/firmware/tools/fonts/Inter-LICENSE.txt)).
+
 ## Older versions
 
 The first build on a XIAO ESP32S3 Sense is kept in Git under the tag `pre-cleanup-2026-12-24`.

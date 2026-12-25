@@ -16,7 +16,6 @@ Nothing is pending. Pick an open item when wanted. For a firmware change, follow
 - **Photos:** the pink tint and faint vertical dashes come from this OV5640 module ([details](camera-green-lines.md)). Autofocus can't work on this board because its supply isn't fitted.
 - **Head shell v7c:** no record yet that it was printed and fitted.
 - **Optional cases:** print the Board_Frame of the chosen case first and try it on the real board.
-- **Recovery over USB:** `config/secrets.local.json` is not on umang-ai. Copy it there or make a new one ([sop.md](sop.md), section 3) before the device ever has to be set up again.
 - **Battery:** charger current not verified; see the warning in [pinout.md](pinout.md). The battery is not used.
 - **Not built:** attendance edit/add/delete from Home Assistant, and a formal 4-hour soak test.
 - **Home Assistant leftovers for Umang to delete:** the folder `/config/_to_delete_office_air_monitor/`, and the old "Office Monitor" dashboard with its `office_air_uptime_*` entities.

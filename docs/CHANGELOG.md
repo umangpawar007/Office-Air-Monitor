@@ -6,6 +6,7 @@
 - Added `docs/README.md`: which documents are current and which are background.
 - Corrected outdated text in the firmware, Home Assistant, case, SOP and vendor documents. Example: `Pebble_final_all_parts.stl` already contains the v7c head shell; the case README said v7b.
 - Removed the office Wi-Fi name and the phone's device name from the current files and the screen preview.
+- Added the MIT licence. Manufacturer files keep their own terms.
 - Firmware source: comments only. It compiles; nothing was installed. Device and Home Assistant are unchanged.
 
 ## 2026-12-25 — new Arcade and Tower cases
