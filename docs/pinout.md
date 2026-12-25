@@ -58,7 +58,7 @@ With the camera fitted, the only free header pins are **IO18, IO43 and IO44**, p
 - The bus must not be reset while the camera is attached, so the firmware re-initialises devices instead of resetting the bus.
 
 ### Battery warning
-The ETA6098 charge current is set by R15 = 82 kΩ, and I have not verified its value. Before leaving the **250 mAh** LiPo charging unattended:
+The ETA6098 charge current is set by R15 = 82 kΩ, and the resulting current has not been verified. Before leaving the **250 mAh** LiPo charging unattended:
 - measure the charge current with the USB meter, or
 - use a cell of 500 mAh or more with a PH1.25 lead.
 

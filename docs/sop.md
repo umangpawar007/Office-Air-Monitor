@@ -1,4 +1,4 @@
-# Standard procedure: Waveshare ESP32-S3-LCD-2 build
+# Standard procedure: set up, flash, check and update
 
 ## 1. Open the project
 - In VS Code: **File → Open Folder → `10-projects\iot-office-air-monitor\src\firmware`**.
@@ -46,7 +46,7 @@ Nothing secret is compiled into the firmware, and nothing secret is printed.
 | Check | How | Pass |
 |---|---|---|
 | I2C devices | boot line `[I2C]` | every wired device shows 1 |
-| Buttons | press IN, then OUT | toast on screen; `[BTN] ... accepted <100 ms` |
+| Keys | press CLOCK; press SELECT on the Settings page | "CLOCKED IN" or "CLOCKED OUT" on screen; the settings list opens |
 | Presence | sit at the desk / leave | "Desk: present / empty" follows within a few seconds |
 | Photo (outside office hours) | presence held 5 s | `[CAM] afterhours photo saved` |
 | Battery | unplug USB for 1 min | toast "On battery", `[PWR] USB lost`; replug → "USB power back" |
@@ -72,4 +72,4 @@ OTA is refused on battery.
 ## 8. Do not
 - Connect anything other than the encoder to IO47/48 (board IMU bus; the IMU at 0x6B clashes with the SEN69C).
 - Reset the GPIO21/16 bus in code while the camera is attached.
-- Commit `data/`, `logs/`, `releases/`, `config/secrets.local.json` or photos.
+- Commit `data/`, `logs/`, `output/releases/`, `config/secrets.local.json` or photos.

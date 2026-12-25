@@ -2,10 +2,11 @@
 
 > **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/homeassistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
 
-> **Changes since approval (all agreed with Umang; details in `change.md`):** controller moved from the XIAO ESP32S3 Sense to the Waveshare ESP32-S3-LCD-2 (2026-10-19); VL53L0X ToF replaced by the HLK-LD2410C radar; screen became six knob-turned pages instead of two; two keys = CLOCK (in/out) + SELECT; KY-040 knob; live view dropped (still photos only, 2026-10-29); autofocus not possible on this board; case = FreeCAD "Pebble" v7b with a base-plate tail against tipping.
+> **This plan was written for the first build (XIAO ESP32S3 Sense).** The hardware, pins, screen and software sections below are history. For the current device see [README.md](README.md) in this folder.
 
+> **Changes since approval (all agreed with Umang; details in [CHANGELOG.md](CHANGELOG.md) and [DECISIONS.md](DECISIONS.md)):** controller moved from the XIAO ESP32S3 Sense to the Waveshare ESP32-S3-LCD-2 (2026-10-19); VL53L0X ToF replaced by the HLK-LD2410C radar; screen became six knob-turned pages instead of two; two keys = CLOCK (in/out) + SELECT; KY-040 knob; live view dropped (still photos only, 2026-10-29); autofocus not possible on this board; case = FreeCAD "Pebble" v7c with a base-plate tail against tipping.
 
-> **Status: APPROVED v4** — approved by Umang 2026-10-16 22:12. This is the source of truth; changes need his approval and are logged in `change.md`.
+> **Status: APPROVED v4** — approved by Umang 2026-10-16 22:12. Changes need Umang's approval and are logged in [DECISIONS.md](DECISIONS.md).
 > All interview decisions are applied. Option A is chosen (mic removed, rotary encoder kept). Items marked **[VERIFY]** are proven by test in the phase named.
 > Brief: [BRIEF.md](BRIEF.md) · Status: [STATUS.md](STATUS.md) · Sources: [source-index.md](../hardware/source-index.md) · Checklist: [component-checklist.md](component-checklist.md)
 
@@ -32,7 +33,7 @@ A compact desk device for Umang's office built on a XIAO ESP32S3 Sense. It cover
 | D2 | Display | 1.54" ST7789 240×240 SPI. Pins **GND VCC SCL SDA RST DC CS BL** (CS confirmed) |
 | D3 | Battery | Ride-through with orderly shutdown. USB-C powers everything |
 | D4 | Attendance | IN and OUT buttons, as many times as you like. **No automatic rules.** A missed or wrong clock-in/out is fixed **manually in HA**, which must be easy. Weekly target 40 h. America/New_York |
-| D5 | Camera | Office hours **08:00–19:00**. Outside them, desk presence → photo, **even when clocked in** (simple rule). 10 min cooldown. Notification to **`mobile_app_sm_s908u1`**. 1 fps live view |
+| D5 | Camera | Office hours **08:00–19:00**. Outside them, desk presence → photo, **even when clocked in** (simple rule). 10 min cooldown. Notification to Umang's phone. 1 fps live view |
 | D6 | Network | **Nabu Casa only. Nothing installed or configured on the office PC.** No VPS. The home PC stays at home |
 | D7 | AI usage | CPA quota checks (Claude Pro 5 h / 7 d, Codex on ChatGPT Plus 5 h / weekly) collected natively by HA |
 | D8 | GitHub | `umangpawar007/office-air-monitor`, private |
@@ -138,7 +139,7 @@ USB-C 5V ─► VBUS ─┬─ Schottky ─► VIN ─┬─► SGM6029 3V3 (600
 
 - **Office hours** 08:00–19:00, editable in HA. **Days:** Mon–Fri by default, with weekends counted as outside hours. You can change both in HA.
 - **After-hours photo:**
-  - Clock valid → outside hours → ToF presence held for 5 s → autofocus → one JPEG → SD → HA camera entity → **notification with the image to `sm_s908u1`**.
+  - Clock valid → outside hours → ToF presence held for 5 s → autofocus → one JPEG → SD → HA camera entity → **notification with the image to the phone**.
   - Then a 10-minute cooldown, regardless of attendance state.
   - A master HA switch turns auto-photos off.
 - **Snapshot:** an HA button takes one photo, saved to SD and shown in HA.
@@ -156,7 +157,7 @@ USB-C 5V ─► VBUS ─┬─ Schottky ─► VIN ─┬─► SGM6029 3V3 (600
 ## 11. Office → home connection (Nabu Casa only)
 
 ```
-Device ─Wi-Fi IOT_SPOT─► internet ─HTTPS/WSS─► <your>.ui.nabu.casa ─► HA (Pi) ─► local Mosquitto (MQTT discovery entities)
+Device ─Wi-Fi (office)─► internet ─HTTPS/WSS─► <your>.ui.nabu.casa ─► HA (Pi) ─► local Mosquitto (MQTT discovery entities)
 Home PC (LAN) ─► HA / Mosquitto / Samba (tools: OTA publish, tests)
 ```
 

@@ -10,7 +10,7 @@ int main(){
  m.in=true; strcpy(m.inSince,"08:52"); strcpy(m.doneAt,"17:10"); m.todaySec=5*3600+40*60; m.weekSec=29*3600+15*60; m.breaksSec=40*60; m.weeklyTargetH=40;
  m.claude5h=55; m.claudeWk=72; m.codex5h=0; m.codexWk=93; m.claude5hReset=1*3600+12*60; m.claudeWkReset=3*86400+4*3600; m.codex5hReset=4*3600+50*60; m.codexWkReset=7*86400; m.aiAgeSec=180;
  m.radarOk=true; m.present=true; m.radarState=2; m.radarCm=82; m.moveE=12; m.stillE=64; m.presenceMm=1500; m.stateForSec=3*3600+5*60;
- m.fw="0.6.0-ws"; strcpy(m.ssid,"IOT_SPOT"); m.rssi=-52; m.haRttMs=48; m.sdOk=true; m.sdFreeMB=7579; m.uptimeSec=3*86400+4000; m.senOk=m.coOk=m.luxOk=true;
+ m.fw="0.6.0-ws"; strcpy(m.ssid,"Office-WiFi"); m.rssi=-52; m.haRttMs=48; m.sdOk=true; m.sdFreeMB=7579; m.uptimeSec=3*86400+4000; m.senOk=m.coOk=m.luxOk=true;
  const char* names[]={"Brightness","Auto-brightness","Dim when away","Temperature","Office start","Office end","Present within","Weekly target","Swap keys","Done"};
  const char* vals[]={"60 %","ON","ON","F","08:00","19:00","4.9 ft","40 h","OFF",""};
  m.setN=10; for(int i=0;i<10;i++){m.setName[i]=names[i]; strcpy(m.setVal[i],vals[i]);}

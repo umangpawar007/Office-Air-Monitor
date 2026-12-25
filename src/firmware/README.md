@@ -1,33 +1,33 @@
-# Firmware: Waveshare ESP32-S3-LCD-2
+# Firmware
 
-This is the same device as the XIAO ESP32S3 Sense build (now only in Git, tag `pre-cleanup-2026-12-24`), moved onto the **Waveshare ESP32-S3-LCD-2** (no touch) at Umang's request (2026-10-19). Reasons:
-- The display, microSD, camera socket, battery charger and connector are all on the board, so far less wiring.
-- A bigger 2" 240×320 screen.
-- 16 MB of flash, which leaves larger OTA slots.
+PlatformIO project for the **Waveshare ESP32-S3-LCD-2** (non-touch). Current version: **0.6.1-ws**, in use since 2026-10-30.
 
+Build with `pio run -d src/firmware` from the project root. Flashing, secrets, checks and updates over the air: [docs/sop.md](../../docs/sop.md). Wiring: [docs/pinout.md](../../docs/pinout.md).
+
+## Source layout
 | Path | Contents |
 |---|---|
-| `platformio.ini`, `include/pins.h`, `src/app/*`, `partitions_ws16.csv` | PlatformIO project, env `oam_ws` |
-| `../../docs/pinout.md` | Board pin map, header pins, **external wiring**, battery warning |
-| `../../docs/sop.md` | Standard procedure: open, flash, secrets, upload/monitor, checks, don'ts |
-| `../../docs/presence-sensor.md` | Why the LD2410C radar replaces the VL53L0X |
-| `../homeassistant/` | HA bridge automation (sanitised), entity list, dashboard notes |
-| `../../hardware/vendor/waveshare-lcd-2/` | Waveshare schematic (the demo zip is kept locally and is Git-ignored because of its size) |
+| `platformio.ini` | Build settings, env `oam_ws`, pinned library versions |
+| `partitions_ws16.csv` | Flash layout: 16 MB with two update slots |
+| `include/pins.h` | Pin map |
+| `include/ca_isrg.h` | Root certificate for the Home Assistant connection |
+| `src/app/main.cpp`, `app.h` | Start-up, shared settings and the version number |
+| `src/app/net.cpp`, `ha.cpp` | Wi-Fi, Home Assistant connection, entities, updates over the air |
+| `src/app/sensors.cpp`, `radar.cpp`, `camera.cpp` | Air, CO and light sensors; desk presence; photos |
+| `src/app/attendance.cpp`, `clock.cpp` | Timesheet and time |
+| `src/app/ui.cpp`, `display.cpp`, `input.cpp` | Screen pages, screen updates, knob and keys |
+| `src/app/storage.cpp`, `cfg.cpp`, `log.cpp`, `power.cpp` | SD card, settings and secrets, log, USB and battery |
+| `tools/ui_sim/` | Draws the screen pages on a Linux PC |
+| `tools/fonts/` | Makes `fonts_vlw.h` from the Inter font |
 
-## Status
-**Firmware v0.6.1-ws (updated over the air).** Version history below; dated details in `../../docs/CHANGELOG.md`. The firmware was ported from the XIAO build. Changes from the XIAO build:
-- pins for this board;
-- 240×320 portrait layout with two pages, switched by the BOOT key;
-- sensors share the camera's I2C bus;
-- the LD2410C radar provides presence;
-- battery voltage from the board ADC when no gauge is fitted;
-- 16 MB partitions.
+## Hardware notes
+- The OV5640 autofocus supply is not fitted on this board (R1/R2 NC), so focus is fixed.
+- The battery charger current has not been checked. See the warning in [docs/pinout.md](../../docs/pinout.md).
 
-**Rotary encoder** on IO47/IO48 with the BOOT key as click (v0.4.6). No touch. Settings change on the device or in HA.
+## Version history
+How each version worked at the time; later versions replace earlier ones. Dated details are in the [changelog](../../docs/CHANGELOG.md).
 
-Known hardware notes:
-- The OV5640 autofocus supply is not fitted on this board (R1/R2 NC).
-- The charger current has not been checked for the 250 mAh cell. See `docs/pinout.md`.
+The first Waveshare version was ported from the XIAO ESP32S3 Sense build, which is kept in Git under the tag `pre-cleanup-2026-12-24`.
 
 ### v0.2.1-ws (2026-10-19) after the first bench run
 - Fixed the false "On battery" while on USB:

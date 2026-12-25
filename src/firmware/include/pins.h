@@ -19,7 +19,7 @@ constexpr int LCD_W = 240, LCD_H = 320;
 constexpr int PIN_BAT_ADC = 5;
 constexpr float BAT_ADC_RATIO = 3.0f;
 
-// ---- onboard: BOOT button (free after boot) -> page switch ----
+// ---- onboard: BOOT button (free after boot) -> same as SELECT; not reachable in the case ----
 constexpr int PIN_BTN_PAGE = 0;
 
 // ---- external sensors: I2C on the camera's SCCB bus (4.7 k pull-ups on the board), 100 kHz for the SEN69C.
@@ -29,13 +29,13 @@ constexpr int PIN_I2C_SDA = 21;
 constexpr int PIN_I2C_SCL = 16;
 constexpr uint32_t I2C_FREQ_HZ = 100000;
 
-// ---- external inputs on the free header pins ----
+// ---- external inputs on the free header pins (IN = CLOCK key, OUT = SELECT key since v0.5.0) ----
 constexpr int PIN_BTN_IN  = 18;    // P1 pin 6, button to GND, internal pull-up
 constexpr int PIN_BTN_OUT = 43;    // P2 pin 3 (U0TXD; boot ROM prints here at reset - harmless for a button to GND)
 constexpr int PIN_RADAR_RX = 44;   // P2 pin 4 (U0RXD) <- LD2410C TX (presence radar, 256000 baud), optional
 // ---- rotary encoder (v0.4.6, 2026-10-20) on the board's IMU bus pins, the only other free header pins with the camera
 // fitted. That bus has the board's I2C pull-ups; the IMU (QMI8658) on it is never used. Encoder C -> GND.
-// No pin is left for the knob's own push switch, so the BOOT key (GPIO0) is the "click".
+// No pin is left for the knob's own push switch, so the SELECT key is the "click".
 constexpr int PIN_ENC_A = 47;      // P2 pin 5
 constexpr int PIN_ENC_B = 48;      // P2 pin 6
 constexpr int ENC_DIR = 1;         // set -1 if clockwise moves the wrong way

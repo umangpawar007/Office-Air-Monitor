@@ -2,7 +2,7 @@
 
 A desk device for an office. It shows air quality, keeps a simple timesheet, shows Claude and Codex usage, notices when someone is at the desk, and takes a photo when someone is there outside office hours. Everything reports to Home Assistant through Nabu Casa.
 
-**Status:** in use with firmware 0.6.1-ws. Details and open items are in [docs/STATUS.md](docs/STATUS.md).
+**Status:** in use with firmware 0.6.1-ws. Details and open items are in [docs/STATUS.md](docs/STATUS.md). All documents are listed in [docs/README.md](docs/README.md).
 
 <p align="center">
   <img src="hardware/enclosure/renders/01_front_3-4.png" alt="Front of the case" width="32%">
@@ -39,7 +39,7 @@ Wiring: [docs/pinout.md](docs/pinout.md). Case and assembly: [hardware/enclosure
 | `hardware/enclosure/` | FreeCAD case, STEP files, renders |
 | `hardware/vendor/` | datasheets, examples and CAD for the parts in use ([sources](hardware/source-index.md)) |
 | `output/print/` | STL files ready to print |
-| `docs/` | plan, status, changelog, decisions and guides |
+| `docs/` | guides, status, decisions and history ([index](docs/README.md)) |
 | `tools/` | device config builder and update release helper |
 | `config/` | example secrets file; the real one is Git-ignored |
 

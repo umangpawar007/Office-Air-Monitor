@@ -2,6 +2,7 @@
 # The device sends each photo (retained, base64) to oam/office/photo -> camera.oam_office_photo, then the details to
 # oam/office/photo_meta {why,date,file,time,utc,bytes,sd}. This copies the picture into the HA media folder and pushes
 # after-hours photos to the phone. Old/retained messages (e.g. after an HA restart) are ignored (10-min window).
+# Replace <YOUR_PHONE> with the name of your phone in the Home Assistant app.
 alias: Office Air Monitor – photos
 mode: queued
 max: 10
@@ -24,7 +25,7 @@ actions:
       - condition: template
         value_template: "{{ trigger.payload_json.why == 'afterhours' }}"
     then:
-      - action: notify.mobile_app_sm_s908u1
+      - action: notify.mobile_app_<YOUR_PHONE>
         data:
           title: Office desk – after hours
           message: "Someone is at the office desk ({{ trigger.payload_json.time[:5] }})."

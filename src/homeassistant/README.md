@@ -1,6 +1,6 @@
-# Home Assistant side (Phase 3)
+# Home Assistant side
 
-## How data moves (v0.4.x)
+## How data moves
 ```
 Device ──one TLS WebSocket (user "IoT Devices", non-admin, via Nabu Casa)──► HA
    │  up:   {"type":"webhook/handle"} ─► automation "Office Air Monitor – bridge" ─mqtt.publish─► local Mosquitto
@@ -24,10 +24,10 @@ Device ──one TLS WebSocket (user "IoT Devices", non-admin, via Nabu Casa)─
 
 ## Photos
 - **Taken:** "Snapshot" button, or the after-hours rule (outside office hours, someone at the desk for 5 s, 10-min cooldown).
-- **Size (fw 0.5.1):**
+- **Size (fw 0.6.1):**
   - The SD card keeps the full QSXGA 2560×1920 JPEG at q25, about 285 KB.
   - HA templates are capped at 256 KiB, so HA takes at most 190 KB of JPEG.
-  - HA gets the largest copy that fits: QXGA 2048×1536 q30 (about 130 KB, verified 2026-10-22), else UXGA, else XGA.
+  - HA gets the largest copy that fits: QXGA 2048×1536 at q25 (110 KB, verified 2026-10-30), then QXGA q30, UXGA, XGA.
   - `sensor.oam_office_last_photo` attributes `ha` / `ha_bytes` say which copy HA got.
   - The OV5640 "5MP" 2592×1944 mode gave no frames on this board.
 - **Where:**
@@ -35,7 +35,7 @@ Device ──one TLS WebSocket (user "IoT Devices", non-admin, via Nabu Casa)─
   - `camera.oam_office_photo` ("Last photo");
   - automation **"Office Air Monitor – photos"** (`photos-automation.yaml`) saves each one to
     `/media/office_air_monitor/<date>/<HHMMSS>_<why>.jpg`, which appears in **Media → My media → office_air_monitor**;
-  - after-hours photos are also pushed to the phone (`notify.mobile_app_sm_s908u1`) with the picture.
+  - after-hours photos are also pushed to the phone (`notify.mobile_app_<YOUR_PHONE>`) with the picture.
 - The device cannot serve its SD card to HA (it only connects out), so HA keeps its own copy of every photo the device sends.
 - Upload takes about 1.8 s for 50 KB.
 
@@ -72,9 +72,8 @@ Retired in 0.6.1 (discovery configs cleared): pm1, pm4, radar_state, desk, in_si
 ## Dashboard (`/office-air-monitor`), rebuilt 2026-10-29
 Saved in `dashboard.json` (restore: Dashboard → ⋮ → Edit → Raw configuration editor, paste). Sections: Air (9 values), Attendance + At desk + AI usage, Camera (last photo, Snapshot, time, All photos), Settings (all two-way settings), Device (firmware update, Wi-Fi, uptime, SD, camera, on battery, log).
 
-## AI usage on the screen (0.5.0)
+## AI usage on the screen
 The device subscribes to `sensor.ai_claude_5h`, `_week`, `sensor.ai_codex_5h`, `_week` (% used) and shows what is left on two gauges (fw 0.6.0; the `_reset` sensors are no longer shown).
 
-## Still to do in Phase 3
-- AI usage (Claude/Codex) from CLIProxyAPI. This needs the CPA **management** key; the key given on 2026-10-19 is a client key, and CPA answered 401.
-- Attendance edit / add / delete from HA.
+## Not built
+Editing, adding or deleting attendance entries from Home Assistant.

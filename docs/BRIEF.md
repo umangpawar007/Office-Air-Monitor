@@ -1,6 +1,6 @@
 > Original brief, kept as written. The file names it asks for (`plan.md`, `progress.md`, `change.md`) are now `docs/PLAN.md`, `docs/STATUS.md` and `docs/CHANGELOG.md`.
 
-> Sanitized copy of the original project brief (saved 2026-10-16). The Wi-Fi password has been removed; the real value lives only in the Git-ignored `config/secrets.local.json`.
+> Sanitized copy of the original project brief (saved 2026-10-16). The Wi-Fi name and password have been removed; the real values live only in the Git-ignored `config/secrets.local.json`.
 
 # Claude Desktop Project Prompt — Office Sensor
 
@@ -49,7 +49,7 @@ Preserve the XIAO ESP32S3 Sense, OV5640 autofocus camera, SEN69C, and Gravity CO
 
 ### Wi-Fi credentials — local configuration only
 
-- SSID: `IOT_SPOT`
+- SSID: `<stored in config/secrets.local.json>`
 - Password: `<stored in config/secrets.local.json — never commit>`
 
 Use these when configuring the office connection. Never include the password in Git-tracked code, documentation, screenshots, test output, or Git history, even in a private repository. Do not commit this original prompt unchanged because it contains the password. Store real credentials in a Git-ignored local file and commit only a placeholder example. Apply the same rule to MQTT credentials, HA tokens, API keys, and OTA secrets.
@@ -66,7 +66,7 @@ Cover these decisions across the interview:
 - **Display and battery:** preferred LCD screen size/module, whether I need a clock with seconds, approximate device size, and whether the battery is just for brief USB interruptions or for extended operation. Determine which functions must continue on battery and whether an orderly shutdown alone would satisfy the requirement.
 - **Attendance:** what each button should do on arrival, leaving for lunch, returning, and leaving for the day; whether other breaks count; whether lunch is measured or fixed; timezone, week start, the daily/weekly target used to calculate time remaining, and how to correct missed or accidental presses.
 - **Office schedule and camera:** usual days/hours, holidays or exceptions, desired response outside those hours, picture cooldown/retention, any notifications I actually want, whether the workplace permits the intended photography, and the desk-only camera field of view. Ask what should happen when I work late.
-- **Networking and HA:** what provides `IOT_SPOT`, whether it stays online, how HA and the existing MQTT broker are hosted/reached, what integrations already exist, and where the development PC will be during office operation. Inspect existing configuration read-only once I provide access.
+- **Networking and HA:** what provides the office Wi-Fi, whether it stays online, how HA and the existing MQTT broker are hosted/reached, what integrations already exist, and where the development PC will be during office operation. Inspect existing configuration read-only once I provide access.
 - **AI usage:** which applications I use—ChatGPT web/desktop, Claude web/desktop, Claude Code, API clients, or a CLI proxy—and what “usage” means to me: requests, tokens, cost, session activity, time using the app, or remaining allowance/reset time. Ask for the exact proxy/tool if one exists and whether the computer hosting it remains on.
 - **Project access:** project folder, GitHub account and intended private repository name, available computer/FreeCAD access, and practical limits such as purchases, installation permissions, and internet exposure. Ask a question only if the answer is still needed.
 
