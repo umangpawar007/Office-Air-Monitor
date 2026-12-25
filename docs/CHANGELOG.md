@@ -2,6 +2,12 @@
 
 > **Folders were reorganized on 2026-12-24.** Entries below keep the paths of their time: `waveshare-esp32-s3-lcd-2/firmware` is now `src/firmware`, `.../home-assistant` is `src/homeassistant`, `.../docs` is `docs`, `.../releases` is `output/releases`, `hardware/enclosure/stl` is `output/print`, `plan.md` / `progress.md` / `change.md` are `docs/PLAN.md` / `docs/STATUS.md` / `docs/CHANGELOG.md`. The first XIAO build (`archive/`) is only in Git, under the tag `pre-cleanup-2026-12-24`.
 
+## 2026-12-25 — three optional cases
+- Added the Arcade, Radio and Tower cases in `hardware/enclosure/optional-cases/`: FreeCAD, STEP, renders and the scripts that build them.
+- Print files are in `output/print/optional-cases/`: one Bambu Studio project per case for the A1 mini, plus an STL per part.
+- Checked in CAD and sliced without supports. Not printed or fitted yet.
+- The Pebble case, firmware, device and Home Assistant are unchanged.
+
 ## 2026-12-24 — setup fixes after an outside review
 - README: added pictures of the project.
 - `config/secrets.example.json` was missing `ha.webhook_id`. A new device set up from it would never have appeared in Home Assistant.

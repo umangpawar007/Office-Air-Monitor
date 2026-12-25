@@ -40,7 +40,8 @@ output/releases/
 hardware/vendor/waveshare-lcd-2/*.rar
 hardware/vendor/waveshare-lcd-2/cad/*.stp
 hardware/vendor/waveshare-lcd-2/cad/*.dwg
-hardware/enclosure/*.FCBak
+hardware/enclosure/**/*.FCBak
+__pycache__/
 
 # Local-only private material (photos, home-network notes, history backup)
 private/

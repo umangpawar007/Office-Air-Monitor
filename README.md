@@ -28,7 +28,7 @@ A desk device for an office. It shows air quality, keeps a simple timesheet, sho
 | OV5640 camera (78 mm flex) | after-hours photos, fixed focus on this board |
 | KY-040 knob and 2 MX keys | pages, CLOCK in/out, SELECT |
 
-Wiring: [docs/pinout.md](docs/pinout.md). Case and assembly: [hardware/enclosure/README.md](hardware/enclosure/README.md).
+Wiring: [docs/pinout.md](docs/pinout.md). Case and assembly: [hardware/enclosure/README.md](hardware/enclosure/README.md). Three optional case designs: [optional-cases](hardware/enclosure/optional-cases/README.md).
 
 ## Folder layout
 

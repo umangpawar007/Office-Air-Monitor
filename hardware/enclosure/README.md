@@ -4,6 +4,8 @@ File: `P27_Pebble_Case.FCStd`. Group **CASE (printed)** = printed parts, **HARDW
 
 Design: 86 × 78 × 30 head tilted back 20° on one oval neck, 88 × 64 × 18 base with the IN / OUT keys and the KY-040.
 
+Three optional cases for the same hardware (Arcade, Radio, Tower) are in [optional-cases](optional-cases/README.md).
+
 ## Parts
 | Part | Notes |
 |---|---|

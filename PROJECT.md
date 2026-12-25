@@ -9,7 +9,7 @@ built_on: umang-ai
 data_on: home-assistant; device SD card
 hardware: Waveshare ESP32-S3-LCD-2, Sensirion SEN69C, DFRobot SEN0466 CO, VEML7700, HLK-LD2410C, OV5640, KY-040 + 2 MX keys
 created: 2026-12-06
-last_worked: 2026-12-24
+last_worked: 2026-12-25
 ---
 
 # iot-office-air-monitor
